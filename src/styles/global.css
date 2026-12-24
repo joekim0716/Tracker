@@ -1248,3 +1248,135 @@ input[type='search']::-webkit-search-decoration {
   font-weight: 700;
   color: var(--ink);
 }
+
+/* ---------- v0.3: rounder shapes, smoother motion, tab pill ---------- */
+:root {
+  --radius: 22px;
+  --spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --tabbar-h: 60px;
+}
+.band {
+  border-radius: 0 0 34px 34px;
+}
+.input,
+textarea.input {
+  border-radius: 16px;
+}
+.stepper,
+.stepper button {
+  border-radius: 16px;
+}
+.seg {
+  border-radius: 999px;
+  padding: 3px;
+}
+.seg button {
+  border-radius: 999px;
+}
+.seg .thumb {
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 999px;
+  transition: transform 0.45s var(--spring);
+}
+.sheet {
+  border-radius: 28px 28px 0 0;
+}
+.kindmark {
+  border-radius: 12px;
+}
+.change,
+.toast {
+  border-radius: 999px;
+}
+.change {
+  padding: 3px 10px;
+}
+.iconbtn,
+.todaypill {
+  border-radius: 999px;
+}
+
+/* Motion: quick to react on touch, soft to settle on release. */
+.screen {
+  animation: screenIn 0.36s var(--ease) both;
+}
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+.sheet {
+  animation: sheetUp 0.5s var(--ease) both;
+}
+.sheetwrap.closing .sheet {
+  animation: sheetDown 0.3s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+.pane {
+  animation-duration: 0.4s;
+}
+.rowbtn {
+  transition: background 0.35s ease;
+}
+.rowbtn:active {
+  transition: none;
+}
+.btn,
+.bandbtn,
+.chip,
+.iconbtn {
+  transition:
+    transform 0.35s var(--spring),
+    filter 0.2s,
+    background 0.25s,
+    color 0.25s;
+}
+.btn:active:not(:disabled),
+.bandbtn:active,
+.chip:active,
+.iconbtn:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+.track i,
+.histrow .bar i {
+  transition: width 0.7s var(--ease);
+}
+
+/* Tab bar: a pill slides behind the tab you're on. */
+.tabbar {
+  padding-top: 0;
+}
+.tabpill {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--safe-l) + 6px);
+  width: calc((100% - 12px - var(--safe-l) - var(--safe-r)) / 4);
+  height: calc(var(--tabbar-h) - 12px);
+  pointer-events: none;
+  transition: transform 0.5s var(--spring);
+  will-change: transform;
+}
+.tabpill::before {
+  content: '';
+  position: absolute;
+  inset: 0 8px;
+  border-radius: 999px;
+  background: var(--acc-soft);
+}
+.tab {
+  position: relative;
+  z-index: 1;
+}
+.tab svg {
+  transition: transform 0.45s var(--spring);
+}
+.tab[aria-selected='true'] svg {
+  transform: translateY(-1px) scale(1.06);
+}
+.tab:active svg {
+  transform: scale(0.86);
+  transition-duration: 0.1s;
+}

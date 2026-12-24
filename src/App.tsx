@@ -73,6 +73,7 @@ export function App({ version }: { version: string }) {
         ))}
       </main>
       <nav className="tabbar" role="tablist">
+        <span className="tabpill" aria-hidden="true" style={{ transform: `translateX(${TABS.findIndex((t) => t.id === tab) * 100}%)` }} />
         {TABS.map(({ id, label, Icon }) => (
           <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => choose(id)}>
             <Icon />

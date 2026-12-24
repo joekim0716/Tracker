@@ -7,6 +7,9 @@ import './styles/global.css';
 
 const version = __APP_VERSION__;
 
+// Lets iOS show pressed states (:active) on buttons and rows.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // iOS ignores "no zoom" in the viewport tag, so stop pinch and double-tap zoom here.
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 let lastTouch = 0;

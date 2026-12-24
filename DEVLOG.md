@@ -1,5 +1,16 @@
 # Development log
 
+## 2026-12-24: version 0.3.0
+
+**Done** (Joel asked for smoother animations, a pill on the current tab and rounder edges)
+- A rounded pill slides behind the tab you're on, with a soft spring. The tab's icon lifts slightly when selected.
+- Rounder shapes throughout: cards and lists 22px, fields and steppers 16px, segmented controls and badges fully round, sheets 28px at the top, dark top area 34px at the bottom.
+- Smoother motion: screens fade and rise in, sheets glide up and drop away faster, bars ease to new values, and buttons, chips and rows respond to a touch at once and settle back softly. iOS now shows these pressed states (it needs a touch listener to do so).
+- Reduced Motion in iOS settings still turns animations off.
+
+**Tested**
+- Full test run at 3 iPhone sizes in light and dark (60 checks) and the Progress test: all pass, no errors.
+
 ## 2026-12-24: version 0.2.0
 
 **Done**

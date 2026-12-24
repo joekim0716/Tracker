@@ -23,7 +23,7 @@ export function Seg<T extends string>({
       <span
         className="thumb"
         style={{
-          width: `calc((100% - 4px) / ${options.length})`,
+          width: `calc((100% - 6px) / ${options.length})`,
           transform: `translateX(${i * 100}%)`
         }}
       />
