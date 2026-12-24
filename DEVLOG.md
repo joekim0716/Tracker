@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-24: version 0.1.1
+
+**Fixed**
+- On Joel's iPhone (Home Screen app), the tab bar sat about a status bar's height above the bottom, leaving an empty strip under it. iOS reports the window shorter than the screen in this mode, so the app now takes its height from the screen when it runs from the Home Screen. Sheets use the same height, and still sit above the keyboard.
+
+**To check on the phone**
+- Tab bar snug above the home indicator; Add food and Add workout sheets reach the bottom; typing in a sheet keeps the field and Add button above the keyboard.
+
 ## 2026-12-24: version 0.1.0
 
 **Done**
