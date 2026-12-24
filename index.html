@@ -15,6 +15,8 @@
     <title>Tracker</title>
     <script>
       // Apply the saved theme before first paint so the screen never flashes.
+      // Older iOS versions don't always report display-mode, so mark Home Screen launches here too.
+      if (navigator.standalone === true) document.documentElement.classList.add('pwa-standalone');
       try {
         var s = JSON.parse(localStorage.getItem('t1:settings') || '{}');
         if (s.theme === 'light' || s.theme === 'dark') document.documentElement.dataset.theme = s.theme;

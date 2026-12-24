@@ -1,30 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Sizes the app to the whole screen and keeps sheets above the keyboard.
- *
- * In a Home Screen app with a see-through status bar, iOS can report the
- * window as shorter than the screen by the height of the status bar, which
- * left an empty strip under the tab bar. So when the app runs from the Home
- * Screen, its height comes from the screen itself.
+ * Keeps sheets above the iOS keyboard by tracking the visible part of the screen.
+ * (Filling the whole screen in the Home Screen app is done in CSS: see the
+ * display-mode rule in global.css.)
  */
 export const useViewportVars = () => {
   useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement.style;
-    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
     const update = () => {
       const inner = window.innerHeight;
-      const portrait = inner >= window.innerWidth;
-      const screenH = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-      const gap = screenH - inner;
-      const appH = standalone && gap > 0 && gap <= 80 ? screenH : inner;
       const visibleBottom = vv ? vv.offsetTop + vv.height : inner;
-      const keyboard = inner - visibleBottom > 80;
-      const kb = keyboard ? Math.max(0, appH - visibleBottom) : 0;
-      root.setProperty('--app-h', appH + 'px');
-      root.setProperty('--vvh', (keyboard ? visibleBottom : appH) + 'px');
-      root.setProperty('--kb', kb + 'px');
+      const kb = Math.max(0, inner - visibleBottom);
+      const keyboard = kb > 80;
+      root.setProperty('--vvh', (keyboard ? visibleBottom : inner) + 'px');
+      root.setProperty('--kb', (keyboard ? kb : 0) + 'px');
       root.setProperty('--foot-safe', keyboard ? '0px' : 'env(safe-area-inset-bottom, 0px)');
     };
     update();

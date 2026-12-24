@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-24: version 0.3.1
+
+**Fixed**
+- Joel's iPhone 14 Pro Max still showed the tab bar cut off at the bottom, with the pill and labels clipped. Cause: an iOS 26 bug (WebKit 301108). A Home Screen app with a see-through status bar starts with a window that's shorter than the screen by the status bar's height, and iOS draws nothing in the strip below it, so stretching the app into that strip (0.1.1) clipped it. iOS gives the full screen once the page is at least screen-tall, so in the Home Screen app the page's minimum height is now the screen height (capped so it never scrolls). The 0.1.1 stretch was removed.
+- Not reproducible off the phone; checked that the rule adds no scrolling and all tests still pass.
+
 ## 2026-12-24: version 0.3.0
 
 **Done** (Joel asked for smoother animations, a pill on the current tab and rounder edges)
