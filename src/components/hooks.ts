@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Sizes the app to the whole screen and keeps sheets above the keyboard.
@@ -12,44 +12,36 @@ export const useViewportVars = () => {
   useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement.style;
-    const standalone =
-      (navigator as Navigator & { standalone?: boolean }).standalone === true ||
-      matchMedia("(display-mode: standalone)").matches;
+    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches;
     const update = () => {
       const inner = window.innerHeight;
       const portrait = inner >= window.innerWidth;
-      const screenH = portrait
-        ? Math.max(screen.height, screen.width)
-        : Math.min(screen.height, screen.width);
+      const screenH = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
       const gap = screenH - inner;
       const appH = standalone && gap > 0 && gap <= 80 ? screenH : inner;
       const visibleBottom = vv ? vv.offsetTop + vv.height : inner;
       const keyboard = inner - visibleBottom > 80;
       const kb = keyboard ? Math.max(0, appH - visibleBottom) : 0;
-      root.setProperty("--app-h", appH + "px");
-      root.setProperty("--vvh", (keyboard ? visibleBottom : appH) + "px");
-      root.setProperty("--kb", kb + "px");
-      root.setProperty(
-        "--foot-safe",
-        keyboard ? "0px" : "env(safe-area-inset-bottom, 0px)",
-      );
+      root.setProperty('--app-h', appH + 'px');
+      root.setProperty('--vvh', (keyboard ? visibleBottom : appH) + 'px');
+      root.setProperty('--kb', kb + 'px');
+      root.setProperty('--foot-safe', keyboard ? '0px' : 'env(safe-area-inset-bottom, 0px)');
     };
     update();
-    vv?.addEventListener("resize", update);
-    vv?.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
-    window.addEventListener("orientationchange", update);
+    vv?.addEventListener('resize', update);
+    vv?.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
     return () => {
-      vv?.removeEventListener("resize", update);
-      vv?.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      window.removeEventListener("orientationchange", update);
+      vv?.removeEventListener('resize', update);
+      vv?.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
     };
   }, []);
 };
 
-const reduce = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const reduce = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Counts a number up or down to its new value, the way native apps do. */
 export const useCountUp = (target: number, ms = 450) => {
@@ -85,10 +77,10 @@ export const useClockDay = (get: () => string) => {
   useEffect(() => {
     const check = () => setD(get());
     const t = setInterval(check, 60_000);
-    document.addEventListener("visibilitychange", check);
+    document.addEventListener('visibilitychange', check);
     return () => {
       clearInterval(t);
-      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener('visibilitychange', check);
     };
   }, [get]);
   return d;

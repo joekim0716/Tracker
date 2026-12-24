@@ -1,15 +1,6 @@
-import { useSyncExternalStore } from "react";
-import {
-  blankDay,
-  cleanDay,
-  loadAll,
-  saveDay,
-  saveRecent,
-  saveSettings,
-  type RecentFood,
-  type SaveResult,
-} from "./storage";
-import type { Day, FoodEntry, Settings, Workout } from "./types";
+import { useSyncExternalStore } from 'react';
+import { blankDay, cleanDay, loadAll, saveDay, saveRecent, saveSettings, type RecentFood, type SaveResult } from './storage';
+import type { Day, FoodEntry, Settings, Workout } from './types';
 
 type State = {
   days: Record<string, Day>;
@@ -18,7 +9,7 @@ type State = {
   lastSave: SaveResult;
 };
 
-let state: State = { ...loadAll(), lastSave: "ok" };
+let state: State = { ...loadAll(), lastSave: 'ok' };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const set = (next: Partial<State>) => {
@@ -30,19 +21,16 @@ export const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-export const useStore = <T>(pick: (s: State) => T) =>
-  useSyncExternalStore(subscribe, () => pick(state));
+export const useStore = <T>(pick: (s: State) => T) => useSyncExternalStore(subscribe, () => pick(state));
 
 export const getDay = (date: string) => state.days[date] ?? blankDay(date);
-export const useDay = (date: string) =>
-  useStore((s) => s.days[date]) ?? blankDay(date);
+export const useDay = (date: string) => useStore((s) => s.days[date]) ?? blankDay(date);
 
 const changeDay = (date: string, mutate: (d: Day) => Day) => {
   const next = mutate(getDay(date));
   const lastSave = saveDay(next);
   const days = { ...state.days };
-  if (!next.foods.length && !next.workouts.length && next.weight == null)
-    delete days[date];
+  if (!next.foods.length && !next.workouts.length && next.weight == null) delete days[date];
   else days[date] = next;
   set({ days, lastSave });
   return lastSave;
@@ -52,17 +40,14 @@ export const addFood = (date: string, e: FoodEntry) => {
   rememberFood(e);
   return changeDay(date, (d) => ({ ...d, foods: [...d.foods, e] }));
 };
-export const removeFood = (date: string, id: string) =>
-  changeDay(date, (d) => ({ ...d, foods: d.foods.filter((x) => x.id !== id) }));
-export const addWorkout = (date: string, w: Workout) =>
-  changeDay(date, (d) => ({ ...d, workouts: [...d.workouts, w] }));
+export const removeFood = (date: string, id: string) => changeDay(date, (d) => ({ ...d, foods: d.foods.filter((x) => x.id !== id) }));
+export const addWorkout = (date: string, w: Workout) => changeDay(date, (d) => ({ ...d, workouts: [...d.workouts, w] }));
 export const removeWorkout = (date: string, id: string) =>
   changeDay(date, (d) => ({
     ...d,
-    workouts: d.workouts.filter((x) => x.id !== id),
+    workouts: d.workouts.filter((x) => x.id !== id)
   }));
-export const setWeight = (date: string, w: number | null) =>
-  changeDay(date, (d) => ({ ...d, weight: w }));
+export const setWeight = (date: string, w: number | null) => changeDay(date, (d) => ({ ...d, weight: w }));
 
 export const updateSettings = (patch: Partial<Settings>) => {
   const settings = { ...state.settings, ...patch };
@@ -75,7 +60,7 @@ export const updateSettings = (patch: Partial<Settings>) => {
 const rememberFood = (e: FoodEntry) => {
   const key = e.items
     .map((i) => `${i.name}|${i.amount}|${i.cal}`)
-    .join(";")
+    .join(';')
     .toLowerCase();
   const old = state.recent.find((r) => r.key === key);
   const entry: RecentFood = {
@@ -83,12 +68,9 @@ const rememberFood = (e: FoodEntry) => {
     label: e.text,
     items: e.items,
     uses: (old?.uses ?? 0) + 1,
-    last: Date.now(),
+    last: Date.now()
   };
-  const recent = [entry, ...state.recent.filter((r) => r.key !== key)].slice(
-    0,
-    60,
-  );
+  const recent = [entry, ...state.recent.filter((r) => r.key !== key)].slice(0, 60);
   saveRecent(recent);
   state = { ...state, recent };
 };
@@ -114,7 +96,7 @@ export const workoutHistory = () => {
  *  body weight from the backup fills in only days that have none. */
 export const mergeDays = (incoming: unknown[]) => {
   let added = 0;
-  let failed: SaveResult = "ok";
+  let failed: SaveResult = 'ok';
   const days = { ...state.days };
   for (const raw of incoming) {
     const d = cleanDay(raw);
@@ -123,24 +105,16 @@ export const mergeDays = (incoming: unknown[]) => {
     const foodIds = new Set(cur.foods.map((x) => x.id));
     const woIds = new Set(cur.workouts.map((x) => x.id));
     const foods = [...cur.foods, ...d.foods.filter((x) => !foodIds.has(x.id))];
-    const workouts = [
-      ...cur.workouts,
-      ...d.workouts.filter((x) => !woIds.has(x.id)),
-    ];
+    const workouts = [...cur.workouts, ...d.workouts.filter((x) => !woIds.has(x.id))];
     const next: Day = {
       date: d.date,
       foods,
       workouts,
-      weight: cur.weight ?? d.weight,
+      weight: cur.weight ?? d.weight
     };
-    added +=
-      foods.length -
-      cur.foods.length +
-      workouts.length -
-      cur.workouts.length +
-      (cur.weight == null && d.weight != null ? 1 : 0);
+    added += foods.length - cur.foods.length + workouts.length - cur.workouts.length + (cur.weight == null && d.weight != null ? 1 : 0);
     const r = saveDay(next);
-    if (r !== "ok") failed = r;
+    if (r !== 'ok') failed = r;
     days[d.date] = next;
   }
   set({ days, lastSave: failed });
@@ -151,6 +125,6 @@ export const allDays = () => state.days;
 export const allSettings = () => state.settings;
 
 /** Pick up changes made in another window of the app (rare, but cheap). */
-addEventListener("storage", (e) => {
-  if (e.key?.startsWith("t1:")) set({ ...loadAll() });
+addEventListener('storage', (e) => {
+  if (e.key?.startsWith('t1:')) set({ ...loadAll() });
 });

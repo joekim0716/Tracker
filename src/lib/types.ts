@@ -7,7 +7,7 @@ export type FoodItem = {
   f: number;
 };
 
-export type FoodSource = "common" | "packaged" | "manual" | "recent" | "claude";
+export type FoodSource = 'common' | 'packaged' | 'manual' | 'recent' | 'claude';
 
 export type FoodEntry = {
   id: string;
@@ -19,7 +19,7 @@ export type FoodEntry = {
   source?: FoodSource;
 };
 
-export type WorkoutKind = "strength" | "cardio" | "bodyweight" | "other";
+export type WorkoutKind = 'strength' | 'cardio' | 'bodyweight' | 'other';
 
 /** One logged exercise. Which fields matter depends on the kind:
  *  strength: weight (lb), sets, reps.  bodyweight: sets, reps (optional extra lb).
@@ -48,7 +48,7 @@ export type Day = {
 
 export type Goals = { cal?: number; p?: number; c?: number; f?: number };
 
-export type Theme = "system" | "light" | "dark";
+export type Theme = 'system' | 'light' | 'dark';
 
 export type Settings = { goals: Goals; theme: Theme };
 

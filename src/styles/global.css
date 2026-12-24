@@ -31,15 +31,12 @@
   --pad: 18px;
   --radius: 14px;
 
-  --font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
-    "Helvetica Neue", sans-serif;
-  --font-num:
-    ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif;
+  --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     --bg: #110f0e;
     --surface: #1c1917;
     --surface-2: #26211e;
@@ -54,7 +51,7 @@
     --thumb: #3d3530;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #110f0e;
   --surface: #1c1917;
@@ -68,7 +65,7 @@
   --acc-soft: rgba(255, 106, 82, 0.16);
   --scrim: rgba(0, 0, 0, 0.6);
 }
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
@@ -235,7 +232,7 @@ button:disabled {
   height: 26px;
   transition: transform 0.25s var(--ease);
 }
-.tab[aria-selected="true"] {
+.tab[aria-selected='true'] {
   color: var(--acc);
 }
 .tab:active svg {
@@ -247,13 +244,12 @@ button:disabled {
   position: relative;
   background: var(--band);
   color: var(--band-ink);
-  padding: calc(var(--safe-t) + 10px) calc(var(--pad) + var(--safe-r)) 22px
-    calc(var(--pad) + var(--safe-l));
+  padding: calc(var(--safe-t) + 10px) calc(var(--pad) + var(--safe-r)) 22px calc(var(--pad) + var(--safe-l));
   border-radius: 0 0 26px 26px;
 }
 /* Same color above the band, so pulling down never shows a gap. */
 .band::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;
@@ -378,7 +374,7 @@ button:disabled {
   font-weight: 500;
 }
 .macro small::before {
-  content: "";
+  content: '';
   width: 8px;
   height: 8px;
   border-radius: 4px;
@@ -478,7 +474,7 @@ button:disabled {
 }
 .rowbtn + .rowbtn::before,
 .row + .row::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 14px;
@@ -670,7 +666,7 @@ textarea.input {
   color: var(--soft);
   transition: color 0.2s;
 }
-.seg button[aria-pressed="true"] {
+.seg button[aria-pressed='true'] {
   color: var(--ink);
 }
 .seg .thumb {
@@ -711,7 +707,7 @@ textarea.input {
 .chip:active {
   transform: scale(0.95);
 }
-.chip[aria-pressed="true"] {
+.chip[aria-pressed='true'] {
   background: var(--acc);
   color: var(--acc-ink);
 }
@@ -815,8 +811,7 @@ textarea.input {
 }
 .sheethead {
   flex: none;
-  padding: 8px calc(var(--pad) + var(--safe-r)) 10px
-    calc(var(--pad) + var(--safe-l));
+  padding: 8px calc(var(--pad) + var(--safe-r)) 10px calc(var(--pad) + var(--safe-l));
   touch-action: none;
 }
 .grabber {
@@ -864,14 +859,11 @@ textarea.input {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 4px calc(var(--pad) + var(--safe-r)) 18px
-    calc(var(--pad) + var(--safe-l));
+  padding: 4px calc(var(--pad) + var(--safe-r)) 18px calc(var(--pad) + var(--safe-l));
 }
 .sheetfoot {
   flex: none;
-  padding: 10px calc(var(--pad) + var(--safe-r))
-    calc(12px + var(--foot-safe, var(--safe-b)))
-    calc(var(--pad) + var(--safe-l));
+  padding: 10px calc(var(--pad) + var(--safe-r)) calc(12px + var(--foot-safe, var(--safe-b))) calc(var(--pad) + var(--safe-l));
   border-top: 0.5px solid var(--line);
   background: var(--bg);
 }
@@ -1114,8 +1106,8 @@ textarea.input {
 .stepper:focus-within {
   box-shadow: 0 0 0 2px var(--acc);
 }
-input[type="search"]::-webkit-search-cancel-button,
-input[type="search"]::-webkit-search-decoration {
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
   display: none;
@@ -1130,7 +1122,7 @@ input[type="search"]::-webkit-search-decoration {
 .band .seg button {
   color: var(--band-soft);
 }
-.band .seg button[aria-pressed="true"] {
+.band .seg button[aria-pressed='true'] {
   color: var(--band-ink);
 }
 .histrow.quiet {
@@ -1141,4 +1133,118 @@ input[type="search"]::-webkit-search-decoration {
 .histrow.quiet .rowmain p {
   font-weight: 500;
   color: var(--soft);
+}
+
+/* ---------- Progress graphs ---------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 14px 10px;
+}
+.cardhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.change {
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 3px 8px;
+  background: var(--surface-2);
+  color: var(--soft);
+  white-space: nowrap;
+}
+.change.up {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+.change.down {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.chart {
+  margin-top: 6px;
+}
+.chartread {
+  min-height: 46px;
+}
+.chartread b {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.chartread span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.chartbox {
+  position: relative;
+  touch-action: pan-y;
+  margin-top: 4px;
+}
+.chartbox svg {
+  display: block;
+  overflow: visible;
+}
+.chartbox .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chartbox .tick {
+  fill: var(--faint);
+  font-size: 11px;
+  font-family: var(--font-num);
+}
+.chartbox .line {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chartbox .area {
+  fill: var(--acc);
+  opacity: 0.1;
+}
+.chartbox .dot {
+  fill: var(--surface);
+  stroke: var(--acc);
+  stroke-width: 2;
+  transition: r 0.15s;
+}
+.chartbox .dot.on {
+  fill: var(--acc);
+}
+.chartbox .cursor {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.chartempty {
+  padding: 18px 4px 12px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.card .chips {
+  margin: 2px -14px 12px;
+  padding: 0 14px;
+}
+.statrow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.statrow b {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
 }

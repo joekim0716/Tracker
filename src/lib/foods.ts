@@ -1,4 +1,4 @@
-import type { FoodChoice } from "./types";
+import type { FoodChoice } from './types';
 
 /**
  * Common foods built into the app, so they work offline and need no account.
@@ -126,24 +126,22 @@ Coffee, black|1|0.1|0|0|1 cup:237|
 Latte, whole milk|40|2.1|3.2|2.1|12 oz:360,16 oz:480|coffee
 `;
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export const COMMON_FOODS: (FoodChoice & { words: string })[] = TABLE.trim()
-  .split("\n")
+  .split('\n')
   .map((line) => {
-    const [name, cal, p, c, f, portions, aliases] = line.split("|");
+    const [name, cal, p, c, f, portions, aliases] = line.split('|');
     return {
-      key: "common:" + slug(name),
+      key: 'common:' + slug(name),
       name,
       per100: { cal: +cal, p: +p, c: +c, f: +f },
-      portions: portions.split(",").map((x) => {
-        const i = x.lastIndexOf(":");
+      portions: portions.split(',').map((x) => {
+        const i = x.lastIndexOf(':');
         return { label: x.slice(0, i), g: +x.slice(i + 1) };
       }),
-      source: "common" as const,
-      words: (name + " " + (aliases ?? ""))
-        .toLowerCase()
-        .replace(/[^a-z0-9% ]+/g, " "),
+      source: 'common' as const,
+      words: (name + ' ' + (aliases ?? '')).toLowerCase().replace(/[^a-z0-9% ]+/g, ' ')
     };
   });
 
@@ -151,7 +149,7 @@ export const COMMON_FOODS: (FoodChoice & { words: string })[] = TABLE.trim()
 export const searchCommon = (q: string, limit = 12) => {
   const terms = q
     .toLowerCase()
-    .replace(/[^a-z0-9% ]+/g, " ")
+    .replace(/[^a-z0-9% ]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
   if (!terms.length) return [];
@@ -162,13 +160,13 @@ export const searchCommon = (q: string, limit = 12) => {
       const at = f.words.indexOf(t);
       if (at < 0) {
         // allow simple plurals: "eggs" finds "egg"
-        const stem = t.replace(/(es|s)$/, "");
+        const stem = t.replace(/(es|s)$/, '');
         if (stem.length < 3 || f.words.indexOf(stem) < 0) {
           s = -1;
           break;
         }
         s += 1;
-      } else s += at === 0 ? 4 : f.words[at - 1] === " " ? 3 : 1;
+      } else s += at === 0 ? 4 : f.words[at - 1] === ' ' ? 3 : 1;
     }
     if (s > 0) scored.push({ f, s: s - f.name.length / 200 });
   }

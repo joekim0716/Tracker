@@ -1,31 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Today } from "./screens/Today";
-import { Workouts } from "./screens/Workouts";
-import { History } from "./screens/History";
-import { Settings, applyTheme } from "./screens/Settings";
-import {
-  IconHistory,
-  IconSettings,
-  IconToday,
-  IconWorkout,
-} from "./components/Icons";
-import { Toaster, toast } from "./components/Toast";
-import { useClockDay, useViewportVars } from "./components/hooks";
-import { today } from "./lib/date";
-import { allSettings } from "./lib/store";
-import { askPersist } from "./lib/storage";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Today } from './screens/Today';
+import { Workouts } from './screens/Workouts';
+import { Progress } from './screens/Progress';
+import { Settings, applyTheme } from './screens/Settings';
+import { IconHistory, IconSettings, IconToday, IconWorkout } from './components/Icons';
+import { Toaster, toast } from './components/Toast';
+import { useClockDay, useViewportVars } from './components/hooks';
+import { today } from './lib/date';
+import { allSettings } from './lib/store';
+import { askPersist } from './lib/storage';
 
-type Tab = "today" | "workouts" | "history" | "settings";
+type Tab = 'today' | 'workouts' | 'progress' | 'settings';
 const TABS: { id: Tab; label: string; Icon: typeof IconToday }[] = [
-  { id: "today", label: "Today", Icon: IconToday },
-  { id: "workouts", label: "Workouts", Icon: IconWorkout },
-  { id: "history", label: "History", Icon: IconHistory },
-  { id: "settings", label: "Settings", Icon: IconSettings },
+  { id: 'today', label: 'Today', Icon: IconToday },
+  { id: 'workouts', label: 'Workouts', Icon: IconWorkout },
+  { id: 'progress', label: 'Progress', Icon: IconHistory },
+  { id: 'settings', label: 'Settings', Icon: IconSettings }
 ];
 
 export function App({ version }: { version: string }) {
   useViewportVars();
-  const [tab, setTab] = useState<Tab>("today");
+  const [tab, setTab] = useState<Tab>('today');
   const now = useClockDay(today);
   const [day, setDay] = useState(now);
   const lastNow = useRef(now);
@@ -47,16 +42,15 @@ export function App({ version }: { version: string }) {
   const choose = useCallback(
     (t: Tab) => {
       // Tapping the tab you're on scrolls it back to the top, like iOS apps.
-      if (t === tab)
-        scrollers.current[t]?.scrollTo({ top: 0, behavior: "smooth" });
+      if (t === tab) scrollers.current[t]?.scrollTo({ top: 0, behavior: 'smooth' });
       setTab(t);
     },
-    [tab],
+    [tab]
   );
 
   const openDay = (d: string) => {
     setDay(d);
-    setTab("today");
+    setTab('today');
   };
 
   return (
@@ -64,21 +58,14 @@ export function App({ version }: { version: string }) {
       <div className="statusbar" />
       <main className="screens">
         {TABS.map(({ id }) => (
-          <div
-            key={id}
-            className="screen"
-            hidden={tab !== id}
-            ref={(el) => void (scrollers.current[id] = el)}
-            role="tabpanel"
-            aria-label={id}
-          >
+          <div key={id} className="screen" hidden={tab !== id} ref={(el) => void (scrollers.current[id] = el)} role="tabpanel" aria-label={id}>
             {tab === id &&
-              (id === "today" ? (
+              (id === 'today' ? (
                 <Today day={day} setDay={setDay} />
-              ) : id === "workouts" ? (
+              ) : id === 'workouts' ? (
                 <Workouts day={day} setDay={setDay} />
-              ) : id === "history" ? (
-                <History openDay={openDay} />
+              ) : id === 'progress' ? (
+                <Progress openDay={openDay} />
               ) : (
                 <Settings version={version} />
               ))}
@@ -87,13 +74,7 @@ export function App({ version }: { version: string }) {
       </main>
       <nav className="tabbar" role="tablist">
         {TABS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            className="tab"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => choose(id)}
-          >
+          <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => choose(id)}>
             <Icon />
             {label}
           </button>

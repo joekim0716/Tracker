@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-24: version 0.2.0
+
+**Done**
+- History is now **Progress** (Joel's pick). At the top, a body-weight line graph with the change over the range; then a strength graph for any exercise, picked with chips. Ranges: 1 month, 3 months, 1 year, All. Drag across a graph to read each day.
+- Strength points are the estimated 1-rep max (Epley: weight × (1 + reps ÷ 30)) from each day's best set, so 170 × 8 beats 170 × 6 and 180 × 6 beats both. Bodyweight moves without added weight graph total reps per day.
+- The last-2-weeks averages and day list moved under the graphs.
+
+**Tested**
+- 41 days of sample weights and pec deck sets: graph values, the change badges, dragging to read a day, switching exercise and range, no sideways overflow, at 375×667 dark and 390×844 light.
+
 ## 2026-12-24: version 0.1.1
 
 **Fixed**

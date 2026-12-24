@@ -4,7 +4,8 @@ A food, macro, workout and body-weight tracker that installs on an iPhone's Home
 
 - **Food:** search built-in common foods (USDA averages, works offline) or packaged foods from Open Food Facts, pick an amount, or type the numbers yourself. Recent foods come back in one tap.
 - **Workouts:** strength (weight, sets, reps), cardio (minutes, miles, speed, incline), bodyweight (sets, reps, optional added weight) and anything else (minutes and a note).
-- **Body weight**, **history** with averages and a weight trend, and **optional daily goals**.
+- **Progress:** line graphs for body weight and for each exercise (estimated 1-rep max from your best set each day), plus a two-week day-by-day list.
+- **Body weight** and **optional daily goals**.
 - **Light and dark mode**, following the iPhone or set by hand.
 - **Backup:** export to a file and import it again. Import only adds, it never deletes.
 
@@ -50,7 +51,7 @@ If you rename the repository, the workflow follows the new name automatically. F
 src/
   main.tsx            starts the app, zoom guards, update check
   App.tsx             tab bar and screens
-  screens/            Today, Workouts, History, Settings
+  screens/            Today, Workouts, Progress, Settings
   components/         sheet, steppers, segmented control, toast, icons, food search
   lib/
     storage.ts        reads and writes this phone's storage, cleans old or imported data

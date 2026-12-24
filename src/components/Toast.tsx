@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 type T = {
   id: number;
@@ -6,9 +6,8 @@ type T = {
   action?: { label: string; run: () => void };
   ms?: number;
 };
-let push: (t: Omit<T, "id">) => void = () => {};
-export const toast = (text: string, action?: T["action"], ms = 2600) =>
-  push({ text, action, ms });
+let push: (t: Omit<T, 'id'>) => void = () => {};
+export const toast = (text: string, action?: T['action'], ms = 2600) => push({ text, action, ms });
 
 /** One short message at a time, just above the tab bar. */
 export function Toaster() {
@@ -23,11 +22,7 @@ export function Toaster() {
   }, [t]);
   if (!t) return null;
   return (
-    <div
-      key={t.id}
-      className={"toast" + (t.action ? "" : " solo")}
-      role="status"
-    >
+    <div key={t.id} className={'toast' + (t.action ? '' : ' solo')} role="status">
       <span>{t.text}</span>
       {t.action && (
         <button
