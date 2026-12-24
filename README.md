@@ -12,7 +12,7 @@ Everything you log is saved on your iPhone, inside the app. Nothing is sent to a
 
 ## Install it on your iPhone
 
-1. Open the app's address in **Safari** (it has to be Safari): `https://<your-github-name>.github.io/tracker/`
+1. Open the app's address in **Safari** (it has to be Safari): `https://joekim0716.github.io/Tracker/`
 2. Tap the **Share** button (the square with an arrow).
 3. Scroll down and tap **Add to Home Screen**, then **Add**.
 4. Open **Tracker** from your Home Screen. It opens full screen, without Safari's address bar.
@@ -38,7 +38,7 @@ To try the dev server on your phone, run `npm run dev -- --host` and open the ad
 
 ## Deploy
 
-1. Push this code to a **public** GitHub repository named `tracker` (free GitHub Pages needs a public repository; your entries are never in it).
+1. Push this code to a **public** GitHub repository named `Tracker` (free GitHub Pages needs a public repository; your entries are never in it).
 2. In the repository, open **Settings › Pages** and set **Source** to **GitHub Actions**.
 3. Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the app and publishes it. The address is shown under Settings › Pages.
 
