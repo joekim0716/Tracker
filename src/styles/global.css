@@ -1391,3 +1391,57 @@ textarea.input {
 html.pwa-standalone {
   min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
 }
+
+/* ---------- What's left of each goal ---------- */
+:root {
+  --over: #ff7a5c;
+}
+.left {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--band-soft);
+  line-height: 1.3;
+}
+.left b {
+  color: var(--band-ink);
+  font-weight: 700;
+}
+.left.big {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.left.big b {
+  font-size: 17px;
+}
+.left.over {
+  color: var(--over);
+}
+.left.over b {
+  color: var(--over);
+}
+.left.big.over {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 122, 92, 0.16);
+}
+.left.even {
+  color: var(--ok);
+}
+/* Past the goal, the bar fills and turns striped, so it reads as "over" at a glance. */
+.track.over i {
+  background: repeating-linear-gradient(-45deg, var(--over) 0 5px, #c9452c 5px 10px) !important;
+}
+.goalhint {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--band-soft);
+}
+.goalhint svg {
+  width: 16px;
+  height: 16px;
+}

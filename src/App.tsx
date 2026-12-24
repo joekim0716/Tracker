@@ -61,7 +61,7 @@ export function App({ version }: { version: string }) {
           <div key={id} className="screen" hidden={tab !== id} ref={(el) => void (scrollers.current[id] = el)} role="tabpanel" aria-label={id}>
             {tab === id &&
               (id === 'today' ? (
-                <Today day={day} setDay={setDay} />
+                <Today day={day} setDay={setDay} onGoals={() => setTab('settings')} />
               ) : id === 'workouts' ? (
                 <Workouts day={day} setDay={setDay} />
               ) : id === 'progress' ? (

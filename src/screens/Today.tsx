@@ -13,7 +13,7 @@ import type { FoodEntry } from '../lib/types';
 
 const pct = (v: number, g?: number) => (g ? Math.min(100, (v / g) * 100) : 0);
 
-export function Today({ day, setDay }: { day: string; setDay: (d: string) => void }) {
+export function Today({ day, setDay, onGoals }: { day: string; setDay: (d: string) => void; onGoals: () => void }) {
   const d = useDay(day);
   const goals = useStore((s) => s.settings.goals);
   const t = dayTotals(d);
@@ -31,14 +31,17 @@ export function Today({ day, setDay }: { day: string; setDay: (d: string) => voi
           <span>{goals.cal ? `of ${fmt(goals.cal)} cal` : 'calories'}</span>
         </div>
         {goals.cal ? (
-          <div className="track">
-            <i
-              style={{
-                width: pct(t.cal, goals.cal) + '%',
-                background: 'var(--acc)'
-              }}
-            />
-          </div>
+          <>
+            <div className={'track' + (t.cal > goals.cal ? ' over' : '')}>
+              <i
+                style={{
+                  width: pct(t.cal, goals.cal) + '%',
+                  background: 'var(--acc)'
+                }}
+              />
+            </div>
+            <Left v={t.cal} goal={goals.cal} unit="cal" big />
+          </>
         ) : null}
         <div className="macros">
           {(
@@ -55,13 +58,22 @@ export function Today({ day, setDay }: { day: string; setDay: (d: string) => voi
                 <em>{g ? ` / ${r0(g)} g` : ' g'}</em>
               </strong>
               {g ? (
-                <div className="track">
-                  <i style={{ width: pct(v, g) + '%', background: color }} />
-                </div>
+                <>
+                  <div className={'track' + (v > g ? ' over' : '')}>
+                    <i style={{ width: pct(v, g) + '%', background: color }} />
+                  </div>
+                  <Left v={v} goal={g} unit="g" />
+                </>
               ) : null}
             </div>
           ))}
         </div>
+        {!goals.cal && !goals.p && !goals.c && !goals.f && (
+          <button className="goalhint" onClick={onGoals}>
+            Set daily goals to see what’s left
+            <IconRight />
+          </button>
+        )}
         <button className="bandbtn" onClick={() => setAdding(true)}>
           <IconPlus /> Add food
         </button>
@@ -208,5 +220,28 @@ function WeightSheet({ day, current, onClose }: { day: string; current: number |
         <p className="hint">In pounds, for {dayTitle(day) === 'Today' ? 'today' : dayTitle(day)}. Clear the number to remove it.</p>
       </div>
     </Sheet>
+  );
+}
+
+/** How much is left before a goal, or how far past it, rounded to whole numbers. */
+function Left({ v, goal, unit, big }: { v: number; goal: number; unit: string; big?: boolean }) {
+  const diff = Math.round(goal - v);
+  const over = diff < 0;
+  const n = Math.abs(diff).toLocaleString();
+  const u = unit === 'g' ? ' g' : ' cal';
+  return (
+    <p className={'left' + (big ? ' big' : '') + (over ? ' over' : diff === 0 ? ' even' : '')}>
+      {diff === 0 ? (
+        'Right on your goal'
+      ) : (
+        <>
+          <b className="num">
+            {n}
+            {u}
+          </b>{' '}
+          {over ? 'over' : 'left'}
+        </>
+      )}
+    </p>
   );
 }

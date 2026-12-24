@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-24: version 0.4.0
+
+**Done** (Joel asked to see how much is left or how much he went over, for calories and every macro)
+- Under the calorie bar: "1,900 cal left", or "200 cal over" in a coral pill.
+- Under each macro bar: "214 g left" or "9 g over". Past a goal, the bar turns coral and striped, so "over" stands out at a glance. Hitting a goal exactly says "Right on your goal".
+- With no goals set, the Today band shows "Set daily goals to see what's left", which opens Settings.
+
+**Tested**
+- Sample day with goals (2,600 cal, 40 g protein, 300 g carbs, 60 g fat): left, over and exact readouts are right at 3 sizes, light and dark; full test run passes.
+
 ## 2026-12-24: version 0.3.1
 
 **Fixed**
