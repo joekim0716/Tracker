@@ -1,0 +1,31 @@
+# Development log
+
+## 2026-12-24: version 0.1.0
+
+**Done**
+- Project set up with React 19, TypeScript, Vite 8 and vite-plugin-pwa (only runtime dependencies: react and react-dom).
+- iPhone shell: full-screen standalone mode, safe areas for the Dynamic Island and home indicator, no page bounce, no pinch or double-tap zoom, 17px inputs so iOS doesn't zoom on focus, status bar area covered while scrolling.
+- Today: calories (counts up), protein, carbs, fat, optional goal bars, day switcher with arrows and a date picker, food list, body weight.
+- Add food sheet: built-in common foods (115 items), Open Food Facts packaged foods (by name or barcode number), Recent foods, Enter numbers. Portion chips, amount stepper or grams, live totals. Drag the sheet down to close it.
+- Workouts: strength, cardio, bodyweight and other. Exercise chips from your history plus suggestions; picking one you've done before fills in last time's numbers. Totals for pounds lifted, minutes, miles and exercises. "Do again today" and delete (tap twice).
+- History: 2 weeks, 30 days or 90 days, average calories and protein over logged days, workout days, body-weight trend line.
+- Settings: optional goals, Automatic, Light or Dark, export and import backup, storage persistence request, credits.
+- Offline: the whole app is cached by a service worker. Packaged-food search needs a connection and says so when offline.
+- Updates: new versions download in the background and offer a one-tap Update.
+- GitHub Actions workflow to build and publish to GitHub Pages.
+
+**Tested** (headless Chromium, iPhone sizes 375×667, 390×844 and 430×932, light and dark)
+- Adding common, packaged (from a sample Open Food Facts response) and typed foods gives the right totals; deleting updates them.
+- Strength, cardio, bodyweight and other workouts save with the right totals; last numbers fill in.
+- Body weight, goals, reload persistence, day switching, export, and import into an empty app (a second import adds nothing).
+- No sideways overflow on any screen, no console errors, service worker registers.
+
+**Known issues and limits**
+- Not yet tested on a real iPhone or in Safari's own engine. Safe-area spacing was checked with simulated insets.
+- Open Food Facts couldn't be reached from the build machine, so packaged search was tested with a sample response only.
+- No plain-sentence food parsing (that needed Claude). Homemade foods go in through Enter numbers.
+- Common-food values are rounded averages, not exact.
+
+**Next**
+- Publish to GitHub Pages and test on Joel's iPhone 14.
+- Move existing entries from the old tracker into a backup file to import.

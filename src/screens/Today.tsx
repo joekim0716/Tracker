@@ -1,0 +1,293 @@
+import { useState } from "react";
+import { DayNav } from "../components/DayNav";
+import { AddFood } from "../components/AddFood";
+import { Sheet } from "../components/Sheet";
+import { Stepper } from "../components/Controls";
+import { IconPlus, IconRight } from "../components/Icons";
+import { toast } from "../components/Toast";
+import { useCountUp } from "../components/hooks";
+import { addFood, removeFood, setWeight, useDay, useStore } from "../lib/store";
+import { dayTotals, fmt, itemTotals, num, r0, r1, uid } from "../lib/num";
+import { timeNow, today, dayTitle } from "../lib/date";
+import type { FoodEntry } from "../lib/types";
+
+const pct = (v: number, g?: number) => (g ? Math.min(100, (v / g) * 100) : 0);
+
+export function Today({
+  day,
+  setDay,
+}: {
+  day: string;
+  setDay: (d: string) => void;
+}) {
+  const d = useDay(day);
+  const goals = useStore((s) => s.settings.goals);
+  const t = dayTotals(d);
+  const cal = useCountUp(t.cal);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<FoodEntry | null>(null);
+  const [weighing, setWeighing] = useState(false);
+
+  return (
+    <>
+      <header className="band">
+        <DayNav day={day} setDay={setDay} />
+        <div className="hero">
+          <b>{fmt(cal)}</b>
+          <span>{goals.cal ? `of ${fmt(goals.cal)} cal` : "calories"}</span>
+        </div>
+        {goals.cal ? (
+          <div className="track">
+            <i
+              style={{
+                width: pct(t.cal, goals.cal) + "%",
+                background: "var(--acc)",
+              }}
+            />
+          </div>
+        ) : null}
+        <div className="macros">
+          {(
+            [
+              ["Protein", t.p, goals.p, "var(--p)"],
+              ["Carbs", t.c, goals.c, "var(--c)"],
+              ["Fat", t.f, goals.f, "var(--f)"],
+            ] as const
+          ).map(([label, v, g, color]) => (
+            <div
+              className="macro"
+              key={label}
+              style={{ ["--dot" as string]: color }}
+            >
+              <small>{label}</small>
+              <strong>
+                {r0(v)}
+                <em>{g ? ` / ${r0(g)} g` : " g"}</em>
+              </strong>
+              {g ? (
+                <div className="track">
+                  <i style={{ width: pct(v, g) + "%", background: color }} />
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <button className="bandbtn" onClick={() => setAdding(true)}>
+          <IconPlus /> Add food
+        </button>
+      </header>
+
+      <section className="section">
+        <div className="sechead">
+          <h2>Food</h2>
+          {d.foods.length > 0 && (
+            <span>
+              {d.foods.length === 1 ? "1 item" : `${d.foods.length} items`}
+            </span>
+          )}
+        </div>
+        {d.foods.length ? (
+          <div className="list">
+            {[...d.foods].reverse().map((e) => {
+              const x = itemTotals(e.items);
+              return (
+                <button
+                  key={e.id}
+                  className="rowbtn"
+                  onClick={() => setOpen(e)}
+                >
+                  <div className="rowmain">
+                    <p>{e.text}</p>
+                    <small>
+                      {[e.time, `${r0(x.p)}p ${r0(x.c)}c ${r0(x.f)}f`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                  </div>
+                  <div className="rowend">
+                    {fmt(x.cal)}
+                    <small>cal</small>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="empty">
+            Nothing logged {day === today() ? "today" : "on this day"} yet.
+          </p>
+        )}
+      </section>
+
+      <section className="section">
+        <div className="sechead">
+          <h2>Body</h2>
+        </div>
+        <div className="list">
+          <button className="rowbtn" onClick={() => setWeighing(true)}>
+            <div className="rowmain">
+              <p>Body weight</p>
+            </div>
+            <div className="rowend">
+              {d.weight ? (
+                `${d.weight} lb`
+              ) : (
+                <span style={{ color: "var(--faint)", fontWeight: 500 }}>
+                  Add
+                </span>
+              )}
+            </div>
+            <IconRight className="chev" />
+          </button>
+        </div>
+      </section>
+
+      {adding && <AddFood day={day} onClose={() => setAdding(false)} />}
+      {open && <FoodDetail day={day} e={open} onClose={() => setOpen(null)} />}
+      {weighing && (
+        <WeightSheet
+          day={day}
+          current={d.weight}
+          onClose={() => setWeighing(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function FoodDetail({
+  day,
+  e,
+  onClose,
+}: {
+  day: string;
+  e: FoodEntry;
+  onClose: () => void;
+}) {
+  const [armed, setArmed] = useState(false);
+  const x = itemTotals(e.items);
+  const t = today();
+  return (
+    <Sheet title="Food" onClose={onClose}>
+      <div className="stack">
+        <div className="foodtitle">
+          <h3>{e.text}</h3>
+          <p>{[dayTitle(day), e.time].filter(Boolean).join(" at ")}</p>
+        </div>
+        <div className="list">
+          {e.items.map((it, i) => (
+            <div className="row" key={i}>
+              <div className="rowmain">
+                <p>{it.name}</p>
+                <small>
+                  {[
+                    it.amount,
+                    `${r0(it.p)} g protein, ${r0(it.c)} g carbs, ${r0(it.f)} g fat`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </div>
+              <div className="rowend">
+                {fmt(it.cal)}
+                <small>cal</small>
+              </div>
+            </div>
+          ))}
+        </div>
+        {e.items.length > 1 && (
+          <p className="hint">
+            Total {fmt(x.cal)} cal, {r0(x.p)} g protein, {r0(x.c)} g carbs,{" "}
+            {r0(x.f)} g fat.
+          </p>
+        )}
+        {e.note && <p className="hint">{e.note}</p>}
+        <div className="grid2">
+          <button
+            className="btn quiet"
+            onClick={() => {
+              const r = addFood(t, {
+                ...e,
+                id: uid(),
+                time: timeNow(),
+                ts: Date.now(),
+              });
+              toast(
+                r === "ok"
+                  ? `Added ${fmt(x.cal)} cal to Today`
+                  : "That didn\u2019t save. Try again.",
+              );
+              onClose();
+            }}
+          >
+            Add again today
+          </button>
+          <button
+            className="btn quiet"
+            style={{
+              color: armed ? "#fff" : "var(--danger)",
+              background: armed ? "var(--danger)" : undefined,
+            }}
+            onClick={() => {
+              if (!armed) return setArmed(true);
+              removeFood(day, e.id);
+              toast("Deleted");
+              onClose();
+            }}
+          >
+            {armed ? "Tap to delete" : "Delete"}
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+function WeightSheet({
+  day,
+  current,
+  onClose,
+}: {
+  day: string;
+  current: number | null;
+  onClose: () => void;
+}) {
+  const [v, setV] = useState(current ? String(current) : "");
+  const save = () => {
+    const w = num(v);
+    const r = setWeight(day, w ? r1(w) : null);
+    toast(
+      r !== "ok"
+        ? "That didn\u2019t save. Try again."
+        : w
+          ? `Saved ${r1(w)} lb`
+          : "Cleared",
+    );
+    onClose();
+  };
+  return (
+    <Sheet
+      title="Body weight"
+      onClose={onClose}
+      right={
+        <button className="textbtn" style={{ fontWeight: 700 }} onClick={save}>
+          Save
+        </button>
+      }
+    >
+      <div className="stack">
+        <Stepper
+          label="pounds"
+          value={v}
+          onChange={setV}
+          step={0.2}
+          placeholder="Pounds"
+        />
+        <p className="hint">
+          In pounds, for {dayTitle(day) === "Today" ? "today" : dayTitle(day)}.
+          Clear the number to remove it.
+        </p>
+      </div>
+    </Sheet>
+  );
+}
