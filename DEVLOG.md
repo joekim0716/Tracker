@@ -28,4 +28,4 @@
 
 **Next**
 - Publish to GitHub Pages and test on Joel's iPhone 14.
-- Move existing entries from the old tracker into a backup file to import.
+- Joel imports old-tracker-entries-2026-12-24.json (his 3 food entries from Dec 24 in the old tracker, 1,145 cal) through Settings › Import a backup. Tested: it imports all 3.
