@@ -2035,3 +2035,123 @@ html.pwa-standalone {
   height: 14px;
   vertical-align: -2px;
 }
+
+/* ---------- v0.8: streaks and feed ---------- */
+.streaks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.streak {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 14px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.streak b {
+  font: 800 30px/1 var(--font-num);
+  color: var(--faint);
+  letter-spacing: -0.02em;
+}
+.streak.on b {
+  color: var(--acc);
+}
+.streak span {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.streak small {
+  font-size: 12.5px;
+  color: var(--soft);
+  line-height: 1.3;
+}
+.streakcard {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.streakcard b {
+  font: 800 28px/1 var(--font-num);
+  color: var(--acc);
+}
+.streakcard span {
+  color: var(--soft);
+  font-size: 15px;
+}
+.feedrow {
+  display: flex;
+  gap: 12px;
+  padding: 13px 14px 12px;
+  align-items: flex-start;
+}
+.feedrow + .feedrow {
+  border-top: 0.5px solid var(--line);
+}
+.feedmain {
+  flex: 1;
+  min-width: 0;
+}
+.feedmain p {
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.feedmain b {
+  font-weight: 700;
+}
+.feedmain > small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+.avatar.me {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+.reacts {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.react {
+  height: 32px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition:
+    transform 0.18s var(--ease),
+    background 0.18s var(--ease);
+}
+.react span {
+  font: 700 13px/1 var(--font-num);
+  color: var(--soft);
+}
+.react[aria-pressed='true'] {
+  background: var(--acc-soft);
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+.react[aria-pressed='true'] span {
+  color: var(--acc);
+}
+.react:active {
+  transform: scale(0.9);
+}
+.noreacts {
+  font-size: 13px;
+  color: var(--faint);
+}

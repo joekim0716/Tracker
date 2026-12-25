@@ -6,6 +6,7 @@ import { useStore } from '../lib/store';
 import { blankDay } from '../lib/storage';
 import { dayTotals, fmt, r0, r1 } from '../lib/num';
 import { shiftDay, shortDay, today } from '../lib/date';
+import { foodStreak, gymStreak } from '../lib/streaks';
 import { exerciseSeries, graphableExercises, weightSeries, weightTrend, type Point } from '../lib/progress';
 
 type Range = '30' | '90' | '365' | 'all';
@@ -48,6 +49,8 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
   const avgP = logged.length ? logged.reduce((a, r) => a + r.tt.p, 0) / logged.length : 0;
   const active = rows.filter((r) => r.d.workouts.length).length;
   const max = Math.max(goals.cal ?? 0, ...rows.map((r) => r.tt.cal), 1);
+  const fs = foodStreak(days);
+  const gs = gymStreak(days);
 
   return (
     <>
@@ -59,6 +62,21 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
           <Seg label="Graph range" value={range} onChange={setRange} options={RANGES} />
         </div>
       </header>
+
+      <section className="section">
+        <div className="streaks">
+          <div className={'streak' + (fs.count ? ' on' : '')}>
+            <b>{fs.count}</b>
+            <span>{fs.count === 1 ? 'day' : 'days'} of food logged in a row</span>
+            <small>{!fs.count ? 'Log a meal to start one' : fs.today ? 'Today counts' : 'Log something today to keep it'}</small>
+          </div>
+          <div className={'streak' + (gs.count ? ' on' : '')}>
+            <b>{gs.count}</b>
+            <span>{gs.count === 1 ? 'week' : 'weeks'} in a row with a workout</span>
+            <small>{!gs.count ? 'Log a workout to start one' : gs.thisWeek ? 'This week counts' : 'Work out this week to keep it'}</small>
+          </div>
+        </div>
+      </section>
 
       <section className="section">
         <div className="sechead">

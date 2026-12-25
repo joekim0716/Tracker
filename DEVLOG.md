@@ -1,5 +1,16 @@
 # Development log
 
+## 2026-12-25: version 0.8.0, streaks and a friends feed
+
+Done
+- Streaks on the Progress tab: days in a row with food logged, and weeks in a row (Monday to Sunday) with a workout. Today and this week don't break a streak until they're over.
+- Friends tab Feed: PRs from the last 30 days, yours and your friends', newest first. Friends can react with fire, strong or clap; tap again to take it off. On your own PRs you see the counts, and a tap shows who reacted.
+- Gym streak is shared with friends (new toggle under What friends see, on by default). The food streak stays on the phone, like food and body weight.
+- New Firestore rules: a reactions collection (only friends can react, only as themselves, only those three reactions), and a streak field on profiles. Until the new rules are published, the app shares PRs as before and shows a note.
+
+Tested
+- Firebase emulator: 42 rules checks pass (19 new). Two-phone UI test: feed shows a friend's PR, react and un-react, reaction count shows on the owner's phone, friend row and sheet show the streak. Same test against the old rules: PRs still share, a note explains streaks and reactions need the new rules, no errors.
+
 ## 2026-12-25: version 0.7.0, plate calculator, saved meals, routines
 
 Done

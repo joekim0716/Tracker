@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { cloudConfig, USE_EMULATOR } from './config';
-import { buildShared, type SharedProfile } from './share';
+import { buildShared, type SharedPR, type SharedProfile } from './share';
+import { prKey } from '../streaks';
 import { allDays, allSettings, subscribe as subscribeStore } from '../store';
 
 /**
@@ -11,6 +12,7 @@ import { allDays, allSettings, subscribe as subscribeStore } from '../store';
  *   usernames/{name}  -> { uid }                 unique usernames
  *   profiles/{uid}    -> what you share          readable by you and accepted friends
  *   links/{a_b}       -> a friend request or friendship between two people
+ *   reactions/{owner_prKey_reactor} -> one friend's reaction to one PR
  */
 
 export type Link = {
@@ -30,9 +32,20 @@ export type CloudState = {
   links: Link[];
   syncing: 'idle' | 'saving' | 'saved' | 'offline' | 'error';
   creating: boolean; // between making the account and saving its username
+  oldRules: boolean; // the database's rules predate streaks and reactions
 };
 
-let state: CloudState = { ready: false, configured: !!cloudConfig(), uid: null, email: null, username: null, links: [], syncing: 'idle', creating: false };
+let state: CloudState = {
+  ready: false,
+  configured: !!cloudConfig(),
+  uid: null,
+  email: null,
+  username: null,
+  links: [],
+  syncing: 'idle',
+  creating: false,
+  oldRules: false
+};
 const subs = new Set<() => void>();
 const set = (p: Partial<CloudState>) => {
   state = { ...state, ...p };
@@ -264,6 +277,7 @@ export const getProfile = async (uid: string): Promise<FriendProfile | null> => 
     prs: Array.isArray(d.prs) ? d.prs : [],
     goals: d.goals ?? null,
     lifts: Array.isArray(d.lifts) ? d.lifts : null,
+    streak: typeof d.streak === 'number' ? d.streak : null,
     updatedAt: d.updatedAt?.toDate?.() ?? null
   };
 };
@@ -285,7 +299,16 @@ export const publishNow = async () => {
   const { fs, db } = await load();
   set({ syncing: 'saving' });
   try {
-    await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...shared, updatedAt: fs.serverTimestamp() });
+    try {
+      await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...shared, updatedAt: fs.serverTimestamp() });
+      if (state.oldRules && 'streak' in shared) set({ oldRules: false });
+    } catch (e) {
+      // Rules published before streaks existed refuse the new field: share the rest.
+      if ((e as { code?: string })?.code !== 'permission-denied' || !('streak' in shared)) throw e;
+      const { streak: _drop, ...rest } = shared;
+      await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...rest, updatedAt: fs.serverTimestamp() });
+      set({ oldRules: true });
+    }
     lastSent = body;
     set({ syncing: 'saved' });
   } catch (e) {
@@ -295,3 +318,71 @@ export const publishNow = async () => {
 };
 subscribeStore(() => schedulePublish());
 addEventListener('online', () => schedulePublish(500));
+
+// ---- Feed of recent PRs, with reactions ----
+export type Emoji = 'fire' | 'strong' | 'clap';
+export const EMOJI: Record<Emoji, string> = { fire: '\u{1F525}', strong: '\u{1F4AA}', clap: '\u{1F44F}' };
+export type Reaction = { reactor: string; reactorName: string; emoji: Emoji };
+export type FeedItem = { owner: string; ownerName: string; mine: boolean; pr: SharedPR; key: string; reactions: Reaction[] };
+
+/** Recent PRs (last 30 days) from you and your friends, newest first, with reactions. */
+export const loadFeed = async (): Promise<FeedItem[]> => {
+  if (!state.uid || !state.username) return [];
+  const { fs, db } = await load();
+  const me = state.uid;
+  const friends = state.links.filter((l) => l.status === 'accepted').slice(0, 40);
+  const owners = [
+    { uid: me, name: state.username, prs: buildShared(state.username, allDays(), allSettings()).prs },
+    ...(await Promise.all(
+      friends.map(async (l) => {
+        const uid = l.from === me ? l.to : l.from;
+        const p = await getProfile(uid).catch(() => null);
+        return { uid, name: p?.username || (l.from === me ? l.toName : l.fromName), prs: p?.prs ?? [] };
+      })
+    ))
+  ];
+  const since = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  })();
+  const reactions = new Map<string, Reaction[]>();
+  let refused = false;
+  await Promise.all(
+    owners.map(async (o) => {
+      try {
+        const snap = await fs.getDocs(fs.query(fs.collection(db, 'reactions'), fs.where('owner', '==', o.uid)));
+        snap.forEach((doc) => {
+          const r = doc.data();
+          if (!(r.emoji in EMOJI)) return;
+          const k = `${o.uid}_${r.prKey}`;
+          reactions.set(k, [...(reactions.get(k) ?? []), { reactor: String(r.reactor), reactorName: String(r.reactorName ?? ''), emoji: r.emoji }]);
+        });
+      } catch (e) {
+        if ((e as { code?: string })?.code === 'permission-denied') refused = true;
+      }
+    })
+  );
+  if (refused !== state.oldRules) set({ oldRules: refused });
+  return owners
+    .flatMap((o) =>
+      o.prs
+        .filter((pr) => typeof pr?.date === 'string' && pr.date >= since)
+        .map((pr) => {
+          const key = prKey(String(pr.name), Number(pr.max) || 0);
+          return { owner: o.uid, ownerName: o.name, mine: o.uid === me, pr, key, reactions: reactions.get(`${o.uid}_${key}`) ?? [] };
+        })
+    )
+    .sort((a, b) => b.pr.date.localeCompare(a.pr.date) || b.pr.max - a.pr.max)
+    .slice(0, 40);
+};
+
+/** Sets your reaction on a friend's PR, or takes it off when emoji is null. */
+export const react = async (owner: string, key: string, emoji: Emoji | null) => {
+  if (!state.uid || !state.username || owner === state.uid) return;
+  const { fs, db } = await load();
+  const ref = fs.doc(db, 'reactions', `${owner}_${key}_${state.uid}`);
+  if (!emoji) return fs.deleteDoc(ref);
+  await fs.setDoc(ref, { owner, reactor: state.uid, reactorName: state.username, prKey: key, emoji, createdAt: fs.serverTimestamp() });
+};

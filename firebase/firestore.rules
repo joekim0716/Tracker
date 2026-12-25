@@ -28,8 +28,26 @@ service cloud.firestore {
       allow read: if signedIn() && (uid == me() || friendsWith(uid));
       allow create, update: if signedIn() && uid == me()
         && ownsName(request.resource.data.username)
-        && request.resource.data.keys().hasOnly(['username', 'prs', 'goals', 'lifts', 'updatedAt']);
+        && request.resource.data.keys().hasOnly(['username', 'prs', 'goals', 'lifts', 'streak', 'updatedAt']);
       allow delete: if signedIn() && uid == me();
+    }
+
+    // Reactions to a friend's PR. Only friends can react; only the reactor writes their own.
+    match /reactions/{id} {
+      function reactionOk() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['owner', 'reactor', 'reactorName', 'prKey', 'emoji', 'createdAt'])
+          && d.reactor == me()
+          && d.owner != me()
+          && d.prKey is string && d.prKey.matches('^[a-z0-9-]{1,80}$')
+          && id == d.owner + '_' + d.prKey + '_' + d.reactor
+          && d.emoji in ['fire', 'strong', 'clap']
+          && ownsName(d.reactorName)
+          && friendsWith(d.owner);
+      }
+      allow read: if signedIn() && (resource.data.owner == me() || resource.data.reactor == me() || friendsWith(resource.data.owner));
+      allow create, update: if signedIn() && reactionOk();
+      allow delete: if signedIn() && (resource.data.reactor == me() || resource.data.owner == me());
     }
 
     // Friend requests and friendships, one document per pair of people.

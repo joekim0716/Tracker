@@ -2,11 +2,12 @@ import { estMax } from '../progress';
 import { num } from '../num';
 import type { Day, Goals, Settings } from '../types';
 import { workoutSummary } from '../summary';
+import { gymStreak } from '../streaks';
 
 /** Best set per exercise, what friends see as your PRs. */
 export type SharedPR = { name: string; weight: number; reps: number; max: number; date: string };
 export type SharedLift = { date: string; name: string; kind: string; summary: string };
-export type SharedProfile = { username: string; prs: SharedPR[]; goals: Goals | null; lifts: SharedLift[] | null };
+export type SharedProfile = { username: string; prs: SharedPR[]; goals: Goals | null; lifts: SharedLift[] | null; streak?: number | null };
 
 const today = () => {
   const d = new Date();
@@ -21,7 +22,8 @@ const daysAgo = (n: number) => {
 };
 
 /** Builds the only thing that leaves the phone: PRs always, goals and the last
- *  week of workouts only when sharing them is turned on. Never food or body weight. */
+ *  week of workouts only when sharing them is turned on, and the gym streak (weeks in a
+ *  row with a workout) unless that's turned off. Never food or body weight. */
 export const buildShared = (username: string, days: Record<string, Day>, settings: Settings): SharedProfile => {
   const best = new Map<string, SharedPR>();
   const sorted = Object.values(days).sort((a, b) => a.date.localeCompare(b.date));
@@ -47,5 +49,8 @@ export const buildShared = (username: string, days: Record<string, Day>, setting
   }
   const g = settings.goals;
   const goals = settings.share.goals && (g.cal || g.p || g.c || g.f) ? { cal: g.cal ?? null, p: g.p ?? null, c: g.c ?? null, f: g.f ?? null } : null;
-  return { username, prs, goals: goals as Goals | null, lifts };
+  const out: SharedProfile = { username, prs, goals: goals as Goals | null, lifts };
+  // Left out entirely when off, so a database with the older rules still accepts the rest.
+  if (settings.share.streak) out.streak = gymStreak(days).count;
+  return out;
 };

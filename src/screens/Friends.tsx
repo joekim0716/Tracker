@@ -3,6 +3,7 @@ import { Field, Seg } from '../components/Controls';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toast';
 import { IconRight } from '../components/Icons';
+import { Feed } from '../components/Feed';
 import { updateSettings, useStore } from '../lib/store';
 import { fmt, r0 } from '../lib/num';
 import { shortDay } from '../lib/date';
@@ -313,6 +314,14 @@ function SignedIn() {
         </section>
       )}
 
+      {cloud.oldRules && (
+        <section className="section">
+          <p className="notice">Streaks and reactions need the updated database rules. Until they’re published in Firebase, your PRs still share as before.</p>
+        </section>
+      )}
+
+      <Feed />
+
       <section className="section">
         <div className="sechead">
           <h2>Friends</h2>
@@ -358,6 +367,12 @@ function SignedIn() {
             <span className="always">Always</span>
           </div>
           <Toggle label="Your goals" sub="Calories, protein, carbs and fat" on={share.goals} set={(v) => updateSettings({ share: { ...share, goals: v } })} />
+          <Toggle
+            label="Your gym streak"
+            sub="How many weeks in a row you’ve worked out"
+            on={share.streak}
+            set={(v) => updateSettings({ share: { ...share, streak: v } })}
+          />
           <Toggle
             label="Your recent workouts"
             sub="Everything from the last 7 days"
@@ -416,7 +431,11 @@ function FriendRow({ uid, name, onOpen }: { uid: string; name: string; onOpen: (
       <span className="avatar">{name[0]?.toUpperCase()}</span>
       <div className="rowmain">
         <p>@{name}</p>
-        <small>{p === undefined ? 'Loading…' : top ? `Latest PR: ${top.name}, ${prText(top)}` : 'No PRs yet'}</small>
+        <small>
+          {p === undefined
+            ? 'Loading…'
+            : [p?.streak ? `${p.streak}-week streak` : '', top ? `Latest PR: ${top.name}, ${prText(top)}` : 'No PRs yet'].filter(Boolean).join(' · ')}
+        </small>
       </div>
       <IconRight className="chev" />
     </button>
@@ -447,6 +466,12 @@ function FriendSheet({ uid, name, link, onClose }: { uid: string; name: string; 
                 Updated {p.updatedAt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
               </p>
             )}
+            {p.streak ? (
+              <div className="streakcard">
+                <b>{p.streak}</b>
+                <span>{p.streak === 1 ? 'week' : 'weeks in a row'} with a workout</span>
+              </div>
+            ) : null}
             <div>
               <div className="grouplabel" style={{ marginTop: 0 }}>
                 Latest PRs
