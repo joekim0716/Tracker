@@ -45,7 +45,7 @@ const changeDay = (date: string, mutate: (d: Day) => Day) => {
   const next = mutate(getDay(date));
   const lastSave = saveDay(next);
   const days = { ...state.days };
-  if (!next.foods.length && !next.workouts.length && next.weight == null) delete days[date];
+  if (!next.foods.length && !next.workouts.length && next.weight == null && !next.water) delete days[date];
   else days[date] = next;
   set({ days, lastSave });
   return lastSave;
@@ -62,6 +62,12 @@ export const removeWorkout = (date: string, id: string) =>
     ...d,
     workouts: d.workouts.filter((x) => x.id !== id)
   }));
+export const setWater = (date: string, cups: number) =>
+  changeDay(date, (d) => {
+    const n = Math.min(60, Math.max(0, Math.round(cups)));
+    const { water: _w, ...rest } = d;
+    return n ? { ...rest, water: n } : rest;
+  });
 export const setWeight = (date: string, w: number | null) => changeDay(date, (d) => ({ ...d, weight: w }));
 
 export const updateSettings = (patch: Partial<Settings>) => {
@@ -125,7 +131,8 @@ export const mergeDays = (incoming: unknown[]) => {
       date: d.date,
       foods,
       workouts,
-      weight: cur.weight ?? d.weight
+      weight: cur.weight ?? d.weight,
+      ...((cur.water ?? d.water) ? { water: Math.max(cur.water ?? 0, d.water ?? 0) } : {})
     };
     added += foods.length - cur.foods.length + workouts.length - cur.workouts.length + (cur.weight == null && d.weight != null ? 1 : 0);
     const r = saveDay(next);

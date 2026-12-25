@@ -13,6 +13,9 @@ import { useClockDay, useViewportVars } from './components/hooks';
 import { today } from './lib/date';
 import { allSettings } from './lib/store';
 import { askPersist } from './lib/storage';
+import { Recap } from './components/Recap';
+import { markRecapSeen, recapToShow } from './lib/recap';
+import { allDays } from './lib/store';
 
 type Tab = 'today' | 'workouts' | 'progress' | 'friends' | 'settings';
 const TABS: { id: Tab; label: string; Icon: typeof IconToday }[] = [
@@ -44,7 +47,11 @@ export function App({ version }: { version: string }) {
     askPersist();
     // Keep what friends see up to date if this phone is signed in.
     if (wasSignedIn()) startCloud();
+    // Sunday evening (or Monday and Tuesday if missed), show the week's recap once.
+    const t = setTimeout(() => setRecap(recapToShow(allDays())), 900);
+    return () => clearTimeout(t);
   }, []);
+  const [recap, setRecap] = useState<string | null>(null);
 
   const choose = useCallback(
     (t: Tab) => {
@@ -90,6 +97,15 @@ export function App({ version }: { version: string }) {
           </button>
         ))}
       </nav>
+      {recap && (
+        <Recap
+          start={recap}
+          onClose={() => {
+            markRecapSeen(recap);
+            setRecap(null);
+          }}
+        />
+      )}
       <RestTimer />
       <Celebration />
       <Toaster />

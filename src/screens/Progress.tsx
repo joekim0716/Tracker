@@ -7,6 +7,8 @@ import { blankDay } from '../lib/storage';
 import { dayTotals, fmt, r0, r1 } from '../lib/num';
 import { shiftDay, shortDay, today } from '../lib/date';
 import { foodStreak, gymStreak } from '../lib/streaks';
+import { Recap } from '../components/Recap';
+import { mondayOf, weekStats } from '../lib/recap';
 import { exerciseSeries, graphableExercises, weightSeries, weightTrend, type Point } from '../lib/progress';
 
 type Range = '30' | '90' | '365' | 'all';
@@ -49,6 +51,8 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
   const avgP = logged.length ? logged.reduce((a, r) => a + r.tt.p, 0) / logged.length : 0;
   const active = rows.filter((r) => r.d.workouts.length).length;
   const max = Math.max(goals.cal ?? 0, ...rows.map((r) => r.tt.cal), 1);
+  const wk = useMemo(() => weekStats(days, mondayOf(today())), [days]);
+  const [recap, setRecap] = useState<string | null>(null);
   const fs = foodStreak(days);
   const gs = gymStreak(days);
 
@@ -75,6 +79,25 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
             <span>{gs.count === 1 ? 'week' : 'weeks'} in a row with a workout</span>
             <small>{!gs.count ? 'Log a workout to start one' : gs.thisWeek ? 'This week counts' : 'Work out this week to keep it'}</small>
           </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ marginTop: 10 }}>
+        <div className="list">
+          <button className="rowbtn recaprow" onClick={() => setRecap(mondayOf(today()))}>
+            <div className="rowmain">
+              <p>Weekly recap</p>
+              <small>
+                This week: <b>{wk.workoutDays}</b> {wk.workoutDays === 1 ? 'day' : 'days'} trained, <b>{wk.prs.length}</b> {wk.prs.length === 1 ? 'PR' : 'PRs'}
+                {wk.foodDays ? (
+                  <>
+                    , <b>{fmt(wk.avgCal)}</b> cal a day
+                  </>
+                ) : null}
+              </small>
+            </div>
+            <IconRight className="chev" />
+          </button>
         </div>
       </section>
 
@@ -197,6 +220,7 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
           })}
         </div>
       </section>
+      {recap && <Recap start={recap} onClose={() => setRecap(null)} />}
     </>
   );
 }

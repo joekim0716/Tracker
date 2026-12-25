@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-25: version 0.10.0, water, next-weight hints, weekly recap
+
+Done
+- Water on Today: tap + or a cup (8 oz each). An optional daily water goal in Settings shows "x of y cups". Water is saved per day and included in backups.
+- Next-weight hints in Add workout (strength): if last time you did at least as many reps as any earlier time at that weight, it suggests 5 lb more (10 lb for squats, deadlifts, leg press, hip thrusts) at your earlier rep count. Otherwise it suggests the same weight for one more rep. Use fills it in.
+- Weekly recap: a row on Progress opens a Monday-to-Sunday summary (days trained, PRs, pounds lifted, cardio minutes, average calories and protein, body weight change, water), with arrows for earlier weeks. It opens by itself once on Sunday evening, or on Monday or Tuesday for the week before if you missed it.
+
+Tested
+- Headless Chromium at 375x667, 390x844 and 430x932, light and dark: water counts and goal text, hint text and Use, recap numbers checked against the sample week, week arrows, auto-open on a Monday and not again after closing. Full e2e suite still passes.
+
 ## 2026-12-25: version 0.9.0, camera barcode scan
 
 Done

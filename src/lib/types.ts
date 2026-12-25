@@ -44,9 +44,11 @@ export type Day = {
   foods: FoodEntry[];
   workouts: Workout[];
   weight: number | null;
+  /** Cups of water (8 oz each). */
+  water?: number;
 };
 
-export type Goals = { cal?: number; p?: number; c?: number; f?: number };
+export type Goals = { cal?: number; p?: number; c?: number; f?: number; water?: number };
 
 export type Theme = 'system' | 'light' | 'dark';
 

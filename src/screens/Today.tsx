@@ -3,12 +3,12 @@ import { DayNav } from '../components/DayNav';
 import { AddFood } from '../components/AddFood';
 import { Sheet } from '../components/Sheet';
 import { Stepper } from '../components/Controls';
-import { IconPlus, IconRight, IconSpark } from '../components/Icons';
+import { IconMinus, IconPlus, IconRight, IconSpark } from '../components/Icons';
 import { WhatToEat } from '../components/WhatToEat';
 import { hasGoals } from '../lib/suggest';
 import { toast } from '../components/Toast';
 import { useCountUp } from '../components/hooks';
-import { addFood, removeFood, saveMeal, setWeight, useDay, useStore } from '../lib/store';
+import { addFood, removeFood, saveMeal, setWater, setWeight, useDay, useStore } from '../lib/store';
 import { dayTotals, fmt, itemTotals, num, r0, r1, uid } from '../lib/num';
 import { timeNow, today, dayTitle } from '../lib/date';
 import type { FoodEntry } from '../lib/types';
@@ -119,7 +119,8 @@ export function Today({ day, setDay, onGoals }: { day: string; setDay: (d: strin
         <div className="sechead">
           <h2>Body</h2>
         </div>
-        <div className="list">
+        <Water day={day} cups={d.water ?? 0} goal={goals.water} />
+        <div className="list" style={{ marginTop: 10 }}>
           <button className="rowbtn" onClick={() => setWeighing(true)}>
             <div className="rowmain">
               <p>Body weight</p>
@@ -261,5 +262,51 @@ function Left({ v, goal, unit, big }: { v: number; goal: number; unit: string; b
         </>
       )}
     </p>
+  );
+}
+
+/** Tap a cup to log water. Cups are 8 oz. The goal is optional, set in Settings. */
+function Water({ day, cups, goal }: { day: string; cups: number; goal?: number }) {
+  const shown = Math.max(goal ?? 8, cups);
+  const left = goal ? goal - cups : 0;
+  return (
+    <div className="water">
+      <div className="waterhead">
+        <div>
+          <p>Water</p>
+          <small>
+            {goal
+              ? left > 0
+                ? `${cups} of ${goal} cups · ${left} to go`
+                : `${cups} of ${goal} cups · goal reached`
+              : `${cups} ${cups === 1 ? 'cup' : 'cups'} · 8 oz each`}
+          </small>
+        </div>
+        <div className="waterbtns">
+          <button aria-label="Remove a cup of water" disabled={!cups} onClick={() => setWater(day, cups - 1)}>
+            <IconMinus />
+          </button>
+          <button aria-label="Add a cup of water" className="add" onClick={() => setWater(day, cups + 1)}>
+            <IconPlus />
+          </button>
+        </div>
+      </div>
+      <div className="cups" role="group" aria-label="Cups of water">
+        {Array.from({ length: Math.min(shown, 16) }, (_, i) => (
+          <button
+            key={i}
+            className={'cup' + (i < cups ? ' full' : '')}
+            aria-label={`Set water to ${i + 1} ${i ? 'cups' : 'cup'}`}
+            onClick={() => setWater(day, i + 1 === cups ? i : i + 1)}
+          >
+            <svg viewBox="0 0 24 28" aria-hidden="true">
+              <path className="glass" d="M4 3h16l-2 21.5a2 2 0 0 1-2 1.5H8a2 2 0 0 1-2-1.5Z" />
+              <path className="fill" d="M5.1 10h13.8l-1.4 14.4a1.4 1.4 0 0 1-1.4 1.1H7.9a1.4 1.4 0 0 1-1.4-1.1Z" />
+            </svg>
+          </button>
+        ))}
+        {cups > 16 && <span className="cupmore">+{cups - 16}</span>}
+      </div>
+    </div>
   );
 }

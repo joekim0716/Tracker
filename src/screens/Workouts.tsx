@@ -10,6 +10,7 @@ import { bestBefore, isPR, prKind, prValue } from '../lib/pr';
 import { startRest } from '../lib/rest';
 import { celebrate } from '../components/Celebrate';
 import { Plates } from '../components/Plates';
+import { nextHint } from '../lib/nextweight';
 import { dayTotals, fmt, liftTotal, num, r1, uid } from '../lib/num';
 import { dayTitle, today } from '../lib/date';
 import { workoutSummary } from '../lib/summary';
@@ -205,6 +206,9 @@ export function AddWorkout({ day, onClose, start }: { day: string; onClose: () =
     setF(last ? fromWorkout(last) : { ...blank, name: n });
   };
 
+  const allDaysNow = useStore((st) => st.days);
+  const hint = useMemo(() => (kind === 'strength' ? nextHint(allDaysNow, f.name, day) : null), [allDaysNow, f.name, kind, day]);
+
   const ok =
     f.name.trim() && (kind === 'strength' || kind === 'bodyweight' ? num(f.sets) && num(f.reps) : kind === 'cardio' ? num(f.minutes) || num(f.distance) : true);
 
@@ -277,6 +281,21 @@ export function AddWorkout({ day, onClose, start }: { day: string; onClose: () =
               <Field label={kind === 'strength' ? 'Weight (lb)' : 'Added weight (lb), if any'}>
                 <Stepper label="pounds" value={f.weight} onChange={set('weight')} step={5} />
               </Field>
+              {kind === 'strength' && hint && (
+                <div className="nexthint">
+                  <p>
+                    Last time {fmt(hint.lastWeight)} lb × {fmt(hint.lastReps)}.{' '}
+                    {hint.bump
+                      ? `You matched your reps, so try ${fmt(hint.weight)} lb for ${fmt(hint.reps)}.`
+                      : `Try ${fmt(hint.weight)} lb for ${fmt(hint.reps)} reps.`}
+                  </p>
+                  {(String(hint.weight) !== f.weight || String(hint.reps) !== f.reps) && (
+                    <button className="addpill" onClick={() => setF((o) => ({ ...o, weight: String(hint.weight), reps: String(hint.reps) }))}>
+                      Use
+                    </button>
+                  )}
+                </div>
+              )}
               {kind === 'strength' && num(f.weight) > 0 && <Plates weight={num(f.weight)} />}
               <div className="grid2">
                 <Field label="Sets">

@@ -26,7 +26,8 @@ export function Settings({ version }: { version: string }) {
       cal: num(g.cal) || undefined,
       p: num(g.p) || undefined,
       c: num(g.c) || undefined,
-      f: num(g.f) || undefined
+      f: num(g.f) || undefined,
+      water: Math.min(60, Math.round(num(g.water))) || undefined
     };
     toast(updateSettings({ goals }) === 'ok' ? 'Goals saved' : 'That didn\u2019t save. Try again.');
   };
@@ -50,6 +51,7 @@ export function Settings({ version }: { version: string }) {
             <NumField label="Protein" suffix="g" value={g.p} onChange={(v) => setG({ ...g, p: v })} placeholder="None" />
             <NumField label="Carbs" suffix="g" value={g.c} onChange={(v) => setG({ ...g, c: v })} placeholder="None" />
             <NumField label="Fat" suffix="g" value={g.f} onChange={(v) => setG({ ...g, f: v })} placeholder="None" />
+            <NumField label="Water" suffix="cups" value={g.water} onChange={(v) => setG({ ...g, water: v })} placeholder="None" />
           </div>
           <button className="btn primary wide" style={{ marginTop: 14 }} disabled={!changed} onClick={saveGoals}>
             Save goals
@@ -201,7 +203,8 @@ const toText = (g: Goals) => ({
   cal: g.cal ? String(g.cal) : '',
   p: g.p ? String(g.p) : '',
   c: g.c ? String(g.c) : '',
-  f: g.f ? String(g.f) : ''
+  f: g.f ? String(g.f) : '',
+  water: g.water ? String(g.water) : ''
 });
 
 export const applyTheme = (t: Theme) => {

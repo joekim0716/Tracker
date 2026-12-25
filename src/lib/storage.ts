@@ -84,7 +84,8 @@ export const cleanDay = (v: any, date?: string): Day | null => {
   const raw = [...(Array.isArray(v?.workouts) ? v.workouts : []), ...(Array.isArray(v?.lifts) ? v.lifts : [])];
   const workouts = raw.map(cleanWorkout).filter(Boolean) as Workout[];
   const w = num(v?.weight);
-  return { date: d, foods, workouts, weight: w ? r1(w) : null };
+  const water = Math.min(60, Math.max(0, Math.round(num(v?.water))));
+  return { date: d, foods, workouts, weight: w ? r1(w) : null, ...(water ? { water } : {}) };
 };
 
 export const cleanSettings = (v: any): Settings => {
@@ -95,7 +96,8 @@ export const cleanSettings = (v: any): Settings => {
       cal: num(g.cal) || undefined,
       p: num(g.p) || undefined,
       c: num(g.c) || undefined,
-      f: num(g.f) || undefined
+      f: num(g.f) || undefined,
+      water: Math.min(60, Math.round(num(g.water))) || undefined
     },
     theme,
     restSeconds: v?.restSeconds === 0 ? 0 : Math.min(600, Math.round(num(v?.restSeconds))) || 90,
@@ -139,7 +141,7 @@ export const loadAll = () => {
   };
 };
 
-const isEmpty = (d: Day) => !d.foods.length && !d.workouts.length && d.weight == null;
+const isEmpty = (d: Day) => !d.foods.length && !d.workouts.length && d.weight == null && !d.water;
 
 export const saveDay = (d: Day): SaveResult => {
   if (isEmpty(d)) {
