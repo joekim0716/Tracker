@@ -3,7 +3,9 @@ import { DayNav } from '../components/DayNav';
 import { AddFood } from '../components/AddFood';
 import { Sheet } from '../components/Sheet';
 import { Stepper } from '../components/Controls';
-import { IconPlus, IconRight } from '../components/Icons';
+import { IconPlus, IconRight, IconSpark } from '../components/Icons';
+import { WhatToEat } from '../components/WhatToEat';
+import { hasGoals } from '../lib/suggest';
 import { toast } from '../components/Toast';
 import { useCountUp } from '../components/hooks';
 import { addFood, removeFood, setWeight, useDay, useStore } from '../lib/store';
@@ -21,6 +23,7 @@ export function Today({ day, setDay, onGoals }: { day: string; setDay: (d: strin
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<FoodEntry | null>(null);
   const [weighing, setWeighing] = useState(false);
+  const [ideas, setIdeas] = useState(false);
 
   return (
     <>
@@ -74,6 +77,11 @@ export function Today({ day, setDay, onGoals }: { day: string; setDay: (d: strin
             <IconRight />
           </button>
         )}
+        {hasGoals(goals) && (
+          <button className="ideabtn" onClick={() => setIdeas(true)}>
+            <IconSpark /> What should I eat?
+          </button>
+        )}
         <button className="bandbtn" onClick={() => setAdding(true)}>
           <IconPlus /> Add food
         </button>
@@ -124,6 +132,7 @@ export function Today({ day, setDay, onGoals }: { day: string; setDay: (d: strin
 
       {adding && <AddFood day={day} onClose={() => setAdding(false)} />}
       {open && <FoodDetail day={day} e={open} onClose={() => setOpen(null)} />}
+      {ideas && <WhatToEat day={day} onClose={() => setIdeas(false)} />}
       {weighing && <WeightSheet day={day} current={d.weight} onClose={() => setWeighing(false)} />}
     </>
   );

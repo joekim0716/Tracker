@@ -98,3 +98,19 @@ export const IconFood = (p: P) =>
     </>,
     p
   );
+export const IconSpark = (p: P) =>
+  base(
+    <>
+      <path d="M12 3l1.8 4.9L19 9.7l-4.9 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+    </>,
+    p
+  );
+export const IconTimer = (p: P) =>
+  base(
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2.5M9 2h6" />
+    </>,
+    p
+  );

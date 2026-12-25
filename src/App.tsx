@@ -5,6 +5,8 @@ import { Progress } from './screens/Progress';
 import { Settings, applyTheme } from './screens/Settings';
 import { IconHistory, IconSettings, IconToday, IconWorkout } from './components/Icons';
 import { Toaster, toast } from './components/Toast';
+import { RestTimer } from './components/RestTimer';
+import { Celebration } from './components/Celebrate';
 import { useClockDay, useViewportVars } from './components/hooks';
 import { today } from './lib/date';
 import { allSettings } from './lib/store';
@@ -81,6 +83,8 @@ export function App({ version }: { version: string }) {
           </button>
         ))}
       </nav>
+      <RestTimer />
+      <Celebration />
       <Toaster />
     </div>
   );

@@ -1,5 +1,19 @@
 # Development log
 
+## 2026-12-25: version 0.5.0
+
+**Done** (Joel picked all four ideas)
+- **What should I eat?** A button on Today (shown once any goal is set) opens suggestions that fit what's left: built-in common foods at sensible portions, plus your recent foods. It works out the focus (protein, carbs, fat, balanced, or lightest options once you're at your calorie goal), keeps each idea under about 45% of the calories left, and skips condiments and soda. Each has an Add button, and the list updates as you add.
+- **PR alerts.** Logging a set that beats your best estimated 1-rep max for that exercise (or most reps in a set, for bodyweight moves without weight) shows a "New personal best!" card with confetti. Record sets get a PR badge in the Workouts list.
+- **Weight trend.** The body-weight graph now draws a smoothed trend line (exponential moving average, about 10% per day, gaps counted as days) over faint raw weigh-ins. The big number and the change badge follow the trend.
+- **Rest timer.** Starts after you log a strength or bodyweight set (1:30 by default; Off, 1:00, 1:30, 2:00 or 3:00 in Settings). A pill above the tab bar counts down with −15, +15 and Skip, and chimes at zero while the app is open. It keeps the end time, so it's right after leaving and coming back.
+
+**Tested**
+- 30 days of sample data at 375×667, 390×844 and 430×932, light and dark: suggestions, Add updates what's left, PR card and badge on a new best and none on a lighter set, timer start, +15 and stop, trend line and readout. Full test run and Progress test pass with no errors.
+
+**Known limits**
+- The rest timer can't alert you while Tracker is closed or the phone is locked. Home Screen web apps can't run timers or play sounds in the background.
+
 ## 2026-12-24: version 0.4.0
 
 **Done** (Joel asked to see how much is left or how much he went over, for calories and every macro)

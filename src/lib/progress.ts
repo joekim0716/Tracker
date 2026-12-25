@@ -84,3 +84,31 @@ export const exerciseSeries = (days: Record<string, Day>, name: string, from: st
   }
   return { points: pts, weighted };
 };
+
+/**
+ * Smoothed body-weight trend: an exponential moving average that gives each
+ * day about 10% weight, so one salty dinner or a big glass of water barely
+ * moves it. Gaps between weigh-ins count as that many days. It starts from the
+ * very first weigh-in, even when the graph shows a shorter range.
+ */
+export const weightTrend = (days: Record<string, Day>, from: string): Point[] => {
+  const all = Object.values(days)
+    .filter((d) => d.weight != null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const out: Point[] = [];
+  let tr: number | null = null;
+  let prev = 0;
+  for (const d of all) {
+    const t = toDate(d.date).getTime();
+    const w = d.weight as number;
+    if (tr == null) tr = w;
+    else {
+      const gap = Math.max(1, Math.round((t - prev) / 86_400_000));
+      const a = 1 - Math.pow(0.9, gap);
+      tr = tr + a * (w - tr);
+    }
+    prev = t;
+    if (d.date >= from) out.push({ date: d.date, t, v: Math.round(tr * 10) / 10, note: '' });
+  }
+  return out;
+};

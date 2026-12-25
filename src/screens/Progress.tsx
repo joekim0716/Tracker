@@ -6,7 +6,7 @@ import { useStore } from '../lib/store';
 import { blankDay } from '../lib/storage';
 import { dayTotals, fmt, r0, r1 } from '../lib/num';
 import { shiftDay, shortDay, today } from '../lib/date';
-import { exerciseSeries, graphableExercises, weightSeries, type Point } from '../lib/progress';
+import { exerciseSeries, graphableExercises, weightSeries, weightTrend, type Point } from '../lib/progress';
 
 type Range = '30' | '90' | '365' | 'all';
 const RANGES: { v: Range; label: string }[] = [
@@ -27,12 +27,13 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
   const from = range === 'all' ? '0000-00-00' : shiftDay(t, -Number(range) + 1);
 
   const weights = useMemo(() => weightSeries(days, from), [days, from]);
+  const trend = useMemo(() => weightTrend(days, from), [days, from]);
   const exercises = useMemo(() => graphableExercises(days), [days]);
   const [picked, setPicked] = useState<string | null>(null);
   const ex = exercises.find((e) => e.name.toLowerCase() === picked?.toLowerCase()) ?? exercises[0];
   const series = useMemo(() => (ex ? exerciseSeries(days, ex.name, from) : null), [days, ex, from]);
 
-  const wd = delta(weights);
+  const wd = delta(trend.length >= 2 ? trend : weights);
   const sd = series ? delta(series.points) : null;
 
   // Last two weeks, for the day-by-day list
@@ -66,11 +67,14 @@ export function Progress({ openDay }: { openDay: (d: string) => void }) {
         </div>
         <div className="card">
           {weights.length ? (
-            <LineChart points={weights} unit="lb" label="Body weight" />
+            <LineChart points={weights} trend={trend} unit="lb" label="Body weight" />
           ) : (
             <p className="chartempty">Add your body weight on the Today tab, and this graph starts with your first entry.</p>
           )}
         </div>
+        {weights.length >= 2 && (
+          <p className="hint">The red line is your trend, which smooths out day-to-day water weight. The gray dots are your weigh-ins.</p>
+        )}
       </section>
 
       <section className="section">

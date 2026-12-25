@@ -5,7 +5,10 @@ import { Field, Seg, Stepper } from '../components/Controls';
 import { IconBody, IconCardio, IconOther, IconPlus, IconStrength } from '../components/Icons';
 import { toast } from '../components/Toast';
 import { useCountUp } from '../components/hooks';
-import { addWorkout, removeWorkout, useDay, workoutHistory } from '../lib/store';
+import { addWorkout, allDays, allSettings, removeWorkout, useDay, useStore, workoutHistory } from '../lib/store';
+import { bestBefore, isPR, prKind, prValue } from '../lib/pr';
+import { startRest } from '../lib/rest';
+import { celebrate } from '../components/Celebrate';
 import { dayTotals, fmt, liftTotal, num, r1, uid } from '../lib/num';
 import { dayTitle, today } from '../lib/date';
 import type { Workout, WorkoutKind } from '../lib/types';
@@ -49,8 +52,35 @@ const workoutEnd = (w: Workout) => {
   return ['', ''];
 };
 
+/** Saves a workout, then cheers a new personal record and starts the rest timer. */
+const logWorkout = (date: string, w: Workout) => {
+  const before = prKind(w) ? bestBefore(allDays(), w, date) : null;
+  const r = addWorkout(date, w);
+  if (r !== 'ok') {
+    toast('That didn\u2019t save. Try again.');
+    return r;
+  }
+  const v = prValue(w);
+  if (prKind(w) && before != null && v > before + 0.4) {
+    const kind = prKind(w);
+    celebrate(
+      'New personal best!',
+      kind === 'max'
+        ? `${w.name}: ${fmt(num(w.weight))} lb × ${fmt(num(w.reps))}, est. max ${fmt(v)} lb (+${fmt(v - before)})`
+        : `${w.name}: ${fmt(v)} reps in a set (+${fmt(v - before)})`
+    );
+  } else {
+    const lb = liftTotal(w);
+    toast(lb ? `Added ${w.name}: ${fmt(lb)} lb` : `Added ${w.name}`);
+  }
+  const rest = allSettings().restSeconds;
+  if (prKind(w) && rest > 0) startRest(rest);
+  return r;
+};
+
 export function Workouts({ day, setDay }: { day: string; setDay: (d: string) => void }) {
   const d = useDay(day);
+  const days = useStore((s) => s.days);
   const t = dayTotals(d);
   // Lead with pounds lifted, or with minutes on a day of only cardio and other work.
   const byTime = t.lift === 0 && t.minutes > 0;
@@ -103,7 +133,10 @@ export function Workouts({ day, setDay }: { day: string; setDay: (d: string) => 
                     <KindIcon k={w.kind} />
                   </span>
                   <div className="rowmain">
-                    <p>{w.name}</p>
+                    <p>
+                      {w.name}
+                      {isPR(days, w, day) && <span className="prbadge">PR</span>}
+                    </p>
                     <small>{workoutSummary(w) || KIND_LABEL[w.kind]}</small>
                   </div>
                   {v && (
@@ -204,10 +237,7 @@ function AddWorkout({ day, onClose }: { day: string; onClose: () => void }) {
         minutes: n(f.minutes),
         note: f.note.trim().slice(0, 200) || undefined
       });
-    const r = addWorkout(day, w);
-    const lb = liftTotal(w);
-    toast(r !== 'ok' ? 'That didn\u2019t save. Try again.' : lb ? `Added ${w.name}: ${fmt(lb)} lb` : `Added ${w.name}`);
-    if (r === 'ok') onClose();
+    if (logWorkout(day, w) === 'ok') onClose();
   };
 
   return (
@@ -324,12 +354,7 @@ function WorkoutDetail({ day, w, onClose }: { day: string; w: Workout; onClose: 
           <button
             className="btn quiet"
             onClick={() => {
-              const r = addWorkout(today(), {
-                ...w,
-                id: uid(),
-                ts: Date.now()
-              });
-              toast(r === 'ok' ? `Added ${w.name} to Today` : 'That didn\u2019t save. Try again.');
+              logWorkout(today(), { ...w, id: uid(), ts: Date.now() });
               onClose();
             }}
           >

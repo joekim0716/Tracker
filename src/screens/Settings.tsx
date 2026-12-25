@@ -79,6 +79,25 @@ export function Settings({ version }: { version: string }) {
 
       <section className="section">
         <div className="sechead">
+          <h2>Rest timer</h2>
+        </div>
+        <Seg<string>
+          label="Rest timer"
+          value={String(settings.restSeconds)}
+          onChange={(v) => updateSettings({ restSeconds: Number(v) })}
+          options={[
+            { v: '0', label: 'Off' },
+            { v: '60', label: '1:00' },
+            { v: '90', label: '1:30' },
+            { v: '120', label: '2:00' },
+            { v: '180', label: '3:00' }
+          ]}
+        />
+        <p className="hint">Starts when you log a strength or bodyweight set. It chimes when rest is over while Tracker is open.</p>
+      </section>
+
+      <section className="section">
+        <div className="sechead">
           <h2>Backup</h2>
           <span>{dayCount === 1 ? '1 day saved' : `${dayCount} days saved`}</span>
         </div>

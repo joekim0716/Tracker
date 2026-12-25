@@ -50,7 +50,8 @@ export type Goals = { cal?: number; p?: number; c?: number; f?: number };
 
 export type Theme = 'system' | 'light' | 'dark';
 
-export type Settings = { goals: Goals; theme: Theme };
+/** restSeconds: rest timer length after logging a set; 0 turns it off. */
+export type Settings = { goals: Goals; theme: Theme; restSeconds: number };
 
 export type Totals = {
   cal: number;

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Point } from '../lib/progress';
 import { shortDay } from '../lib/date';
 
-type Props = { points: Point[]; unit: string; label: string; height?: number };
+/** trend, when given, has one point for each point in points (same dates). */
+type Props = { points: Point[]; unit: string; label: string; height?: number; trend?: Point[] };
 
 const niceStep = (span: number) => {
   const raw = span / 3;
@@ -12,7 +13,7 @@ const niceStep = (span: number) => {
 };
 
 /** A line graph drawn in plain SVG. Touch and drag across it to read each day. */
-export function LineChart({ points, unit, label, height = 168 }: Props) {
+export function LineChart({ points, unit, label, height = 168, trend }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(320);
   const [active, setActive] = useState<number | null>(null);
@@ -33,7 +34,8 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
     padT = 14,
     padB = 26;
   const H = height;
-  const vs = points.map((p) => p.v);
+  const tr = trend && trend.length === points.length ? trend : null;
+  const vs = [...points.map((p) => p.v), ...(tr ? tr.map((p) => p.v) : [])];
   let lo = Math.min(...vs),
     hi = Math.max(...vs);
   if (hi - lo < 4) {
@@ -52,7 +54,10 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
   const X = (t: number) => (t1 === t0 ? (padL + w - padR) / 2 : padL + ((t - t0) / (t1 - t0)) * (w - padL - padR));
   const Y = (v: number) => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB);
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
-  const area = points.length > 1 ? `${line}L${X(t1).toFixed(1)},${H - padB}L${X(t0).toFixed(1)},${H - padB}Z` : '';
+  const main = tr ?? points;
+  const trendLine = tr ? tr.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join('') : '';
+  const mainLine = tr ? trendLine : line;
+  const area = main.length > 1 ? `${mainLine}L${X(t1).toFixed(1)},${H - padB}L${X(t0).toFixed(1)},${H - padB}Z` : '';
 
   const pick = (clientX: number) => {
     const r = box.current!.getBoundingClientRect();
@@ -63,6 +68,8 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
   };
   const a = active != null ? points[active] : null;
   const last = points[points.length - 1];
+  const aTrend = tr && active != null ? tr[active] : null;
+  const lastTrend = tr ? tr[tr.length - 1] : null;
   const showDots = points.length <= 40;
 
   return (
@@ -76,6 +83,16 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
             <span>
               {shortDay(a.date)}
               {a.note ? ` · ${a.note}` : ''}
+              {aTrend ? ` · trend ${aTrend.v.toLocaleString()} ${unit}` : ''}
+            </span>
+          </>
+        ) : lastTrend ? (
+          <>
+            <b className="num">
+              {lastTrend.v.toLocaleString()} {unit}
+            </b>
+            <span>
+              Trend · last weighed {last.v.toLocaleString()} {unit} on {shortDay(last.date)}
             </span>
           </>
         ) : (
@@ -84,7 +101,8 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
               {last.v.toLocaleString()} {unit}
             </b>
             <span>
-              Latest, {shortDay(last.date)} · {last.note}
+              Latest, {shortDay(last.date)}
+              {last.note ? ` · ${last.note}` : ''}
             </span>
           </>
         )}
@@ -111,9 +129,12 @@ export function LineChart({ points, unit, label, height = 168 }: Props) {
             </g>
           ))}
           {area && <path className="area" d={area} />}
-          {points.length > 1 && <path className="line" d={line} />}
+          {points.length > 1 && <path className={tr ? 'line raw' : 'line'} d={line} />}
+          {tr && tr.length > 1 && <path className="line" d={trendLine} />}
           {showDots &&
-            points.map((p, i) => <circle key={p.date} className={'dot' + (i === active ? ' on' : '')} cx={X(p.t)} cy={Y(p.v)} r={i === active ? 5.5 : 3.5} />)}
+            points.map((p, i) => (
+              <circle key={p.date} className={'dot' + (tr ? ' raw' : '') + (i === active ? ' on' : '')} cx={X(p.t)} cy={Y(p.v)} r={i === active ? 5.5 : 3.5} />
+            ))}
           {!showDots && a && <circle className="dot on" cx={X(a.t)} cy={Y(a.v)} r={5.5} />}
           {a && <line className="cursor" x1={X(a.t)} x2={X(a.t)} y1={padT - 6} y2={H - padB} />}
           <text className="tick" x={padL} y={H - 6}>

@@ -4,7 +4,9 @@ A food, macro, workout and body-weight tracker that installs on an iPhone's Home
 
 - **Food:** search built-in common foods (USDA averages, works offline) or packaged foods from Open Food Facts, pick an amount, or type the numbers yourself. Recent foods come back in one tap.
 - **Workouts:** strength (weight, sets, reps), cardio (minutes, miles, speed, incline), bodyweight (sets, reps, optional added weight) and anything else (minutes and a note).
-- **Progress:** line graphs for body weight and for each exercise (estimated 1-rep max from your best set each day), plus a two-week day-by-day list.
+- **What should I eat?** suggests foods that fit what's left of your goals.
+- **PR alerts** when a set beats your best, and a **rest timer** between sets.
+- **Progress:** line graphs for body weight (with a smoothed trend) and for each exercise (estimated 1-rep max from your best set each day), plus a two-week day-by-day list.
 - **Body weight** and **optional daily goals**.
 - **Light and dark mode**, following the iPhone or set by hand.
 - **Backup:** export to a file and import it again. Import only adds, it never deletes.
