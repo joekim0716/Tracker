@@ -2425,3 +2425,32 @@ label.btn {
   color: var(--ink);
   font-weight: 600;
 }
+
+/* ---------- v0.11: weekly challenge ---------- */
+.boardrow.me {
+  background: var(--acc-soft);
+}
+.place {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 12px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 800 14px/1 var(--font-num);
+  color: var(--soft);
+  background: var(--surface-2);
+}
+.place.p1 {
+  background: #e9b43a;
+  color: #3a2700;
+}
+.place.p2 {
+  background: #c9c4bd;
+  color: #2a2520;
+}
+.place.p3 {
+  background: #c98a5a;
+  color: #2e1606;
+}

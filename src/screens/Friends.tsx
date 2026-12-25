@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toast';
 import { IconRight } from '../components/Icons';
 import { Feed } from '../components/Feed';
+import { Challenge } from '../components/Challenge';
 import { updateSettings, useStore } from '../lib/store';
 import { fmt, r0 } from '../lib/num';
 import { shortDay } from '../lib/date';
@@ -316,9 +317,11 @@ function SignedIn() {
 
       {cloud.oldRules && (
         <section className="section">
-          <p className="notice">Streaks and reactions need the updated database rules. Until they’re published in Firebase, your PRs still share as before.</p>
+          <p className="notice">The newest friend features need the updated Firebase rules. Until they’re published, your PRs still share as before.</p>
         </section>
       )}
+
+      <Challenge />
 
       <Feed />
 
@@ -372,6 +375,12 @@ function SignedIn() {
             sub="How many weeks in a row you’ve worked out"
             on={share.streak}
             set={(v) => updateSettings({ share: { ...share, streak: v } })}
+          />
+          <Toggle
+            label="Your weekly challenge numbers"
+            sub="Days trained and PR jump this week"
+            on={share.week}
+            set={(v) => updateSettings({ share: { ...share, week: v } })}
           />
           <Toggle
             label="Your recent workouts"

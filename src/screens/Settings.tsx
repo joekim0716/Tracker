@@ -1,3 +1,5 @@
+import { CloudBackup } from '../components/CloudBackup';
+import { useCloud } from '../lib/cloud/cloud';
 import { useEffect, useRef, useState } from 'react';
 import { Seg, NumField } from '../components/Controls';
 import { toast } from '../components/Toast';
@@ -10,6 +12,8 @@ import type { Goals, Theme } from '../lib/types';
 export function Settings({ version }: { version: string }) {
   const settings = useStore((s) => s.settings);
   const dayCount = useStore((s) => Object.keys(s.days).length);
+  const cloud = useCloud();
+  const cloudOn = !!cloud.uid && settings.cloudBackup;
   const [g, setG] = useState(() => toText(settings.goals));
   const [persist, setPersist] = useState<boolean | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -104,6 +108,7 @@ export function Settings({ version }: { version: string }) {
           <span>{dayCount === 1 ? '1 day saved' : `${dayCount} days saved`}</span>
         </div>
         <div className="list">
+          <CloudBackup />
           <button
             className="rowbtn"
             onClick={async () => {
@@ -148,7 +153,9 @@ export function Settings({ version }: { version: string }) {
           }}
         />
         <p className="hint">
-          Your entries are saved only on this iPhone, inside this app. Deleting the app from your Home Screen deletes them, so export a backup now and then.
+          {cloudOn
+            ? 'Your entries are saved on this iPhone and backed up to your account, where only you can see them. Food and body weight are never shown to friends.'
+            : 'Your entries are saved only on this iPhone, inside this app. Deleting the app from your Home Screen deletes them, so export a backup now and then, or sign in and turn on backup.'}
           {persist === false && (
             <>
               {' '}

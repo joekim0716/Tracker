@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { cloudConfig, USE_EMULATOR } from './config';
 import { buildShared, type SharedPR, type SharedProfile } from './share';
 import { prKey } from '../streaks';
-import { allDays, allSettings, subscribe as subscribeStore } from '../store';
+import { allDays, allMeals, allSettings, allTemplates, mergeDays, mergeSaved, subscribe as subscribeStore, updateSettings } from '../store';
+import { cleanSettings } from '../storage';
 
 /**
  * Accounts and friends, on Firebase. The Firebase code loads only when it's
@@ -32,7 +33,9 @@ export type CloudState = {
   links: Link[];
   syncing: 'idle' | 'saving' | 'saved' | 'offline' | 'error';
   creating: boolean; // between making the account and saving its username
-  oldRules: boolean; // the database's rules predate streaks and reactions
+  oldRules: boolean; // the database's rules predate a newer feature
+  backup: 'off' | 'idle' | 'saving' | 'saved' | 'offline' | 'error' | 'rules';
+  backupAt: number | null;
 };
 
 let state: CloudState = {
@@ -44,7 +47,9 @@ let state: CloudState = {
   links: [],
   syncing: 'idle',
   creating: false,
-  oldRules: false
+  oldRules: false,
+  backup: 'off',
+  backupAt: null
 };
 const subs = new Set<() => void>();
 const set = (p: Partial<CloudState>) => {
@@ -125,7 +130,7 @@ export const startCloud = async () => {
       unsubLinks = [];
       if (!u) {
         localStorage.removeItem('t1:signedin');
-        set({ ready: true, uid: null, email: null, username: null, links: [] });
+        set({ ready: true, uid: null, email: null, username: null, links: [], backup: 'off', backupAt: null });
         return;
       }
       localStorage.setItem('t1:signedin', '1');
@@ -134,6 +139,7 @@ export const startCloud = async () => {
       set({ ready: true });
       watchLinks(u.uid);
       schedulePublish(0);
+      firstBackup(u.uid);
     });
   } catch (e) {
     set({ ready: true, syncing: 'error' });
@@ -231,6 +237,7 @@ export const deleteAccount = async (password: string) => {
   const u = a.currentUser;
   if (!u || !u.email) return;
   await auth.reauthenticateWithCredential(u, auth.EmailAuthProvider.credential(u.email, password));
+  await deleteBackup().catch(() => {});
   for (const l of state.links) await fs.deleteDoc(fs.doc(db, 'links', l.id)).catch(() => {});
   await fs.deleteDoc(fs.doc(db, 'profiles', u.uid)).catch(() => {});
   if (state.username) await fs.deleteDoc(fs.doc(db, 'usernames', state.username)).catch(() => {});
@@ -278,6 +285,7 @@ export const getProfile = async (uid: string): Promise<FriendProfile | null> => 
     goals: d.goals ?? null,
     lifts: Array.isArray(d.lifts) ? d.lifts : null,
     streak: typeof d.streak === 'number' ? d.streak : null,
+    week: d.week && typeof d.week.start === 'string' ? { start: d.week.start, days: Number(d.week.days) || 0, prGain: Number(d.week.prGain) || 0 } : null,
     updatedAt: d.updatedAt?.toDate?.() ?? null
   };
 };
@@ -299,16 +307,26 @@ export const publishNow = async () => {
   const { fs, db } = await load();
   set({ syncing: 'saving' });
   try {
-    try {
-      await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...shared, updatedAt: fs.serverTimestamp() });
-      if (state.oldRules && 'streak' in shared) set({ oldRules: false });
-    } catch (e) {
-      // Rules published before streaks existed refuse the new field: share the rest.
-      if ((e as { code?: string })?.code !== 'permission-denied' || !('streak' in shared)) throw e;
-      const { streak: _drop, ...rest } = shared;
-      await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...rest, updatedAt: fs.serverTimestamp() });
-      set({ oldRules: true });
+    // Rules published before a newer field existed refuse it: drop the newest
+    // fields one at a time and share the rest.
+    const { week: _w, ...noWeek } = shared;
+    const { streak: _s, ...neither } = noWeek;
+    const tries = [shared, noWeek, neither];
+    let lastErr: unknown = null;
+    let ok = -1;
+    for (let i = 0; i < tries.length; i++) {
+      try {
+        await fs.setDoc(fs.doc(db, 'profiles', state.uid), { ...tries[i], updatedAt: fs.serverTimestamp() });
+        ok = i;
+        break;
+      } catch (e) {
+        lastErr = e;
+        if ((e as { code?: string })?.code !== 'permission-denied') break;
+      }
     }
+    if (ok < 0) throw lastErr;
+    const trimmed = ok > 0 && ('week' in shared || 'streak' in shared);
+    if (trimmed !== state.oldRules) set({ oldRules: trimmed });
     lastSent = body;
     set({ syncing: 'saved' });
   } catch (e) {
@@ -385,4 +403,208 @@ export const react = async (owner: string, key: string, emoji: Emoji | null) => 
   const ref = fs.doc(db, 'reactions', `${owner}_${key}_${state.uid}`);
   if (!emoji) return fs.deleteDoc(ref);
   await fs.setDoc(ref, { owner, reactor: state.uid, reactorName: state.username, prKey: key, emoji, createdAt: fs.serverTimestamp() });
+};
+
+// ---- Cloud backup: a private copy of your entries, readable only by you ----
+// backups/{uid} holds settings, meals and routines; backups/{uid}/days/{date}
+// holds one day each. Both store the app's own JSON as text. A restore only adds:
+// nothing on the phone is replaced or deleted by what's in the cloud.
+
+/** What this phone last uploaded for each day, so unchanged days aren't sent again
+ *  and a day changed on this phone isn't overwritten by its older copy. */
+const hkey = (uid: string) => 't1:cloudhash:' + uid;
+const readHashes = (uid: string): Record<string, string> => {
+  try {
+    return JSON.parse(localStorage.getItem(hkey(uid)) || '{}') ?? {};
+  } catch {
+    return {};
+  }
+};
+const writeHashes = (uid: string, h: Record<string, string>) => {
+  try {
+    localStorage.setItem(hkey(uid), JSON.stringify(h));
+  } catch {
+    /* storage full: the next backup just resends */
+  }
+};
+const hash = (s: string) => {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + ':' + s.length;
+};
+const metaJson = () => JSON.stringify({ settings: allSettings(), meals: allMeals(), templates: allTemplates() });
+const errCode = (e: unknown) => (e as { code?: string })?.code;
+
+/** Adds anything in your account's backup that isn't on this phone. Returns how many entries were added. */
+export const restoreBackup = async (): Promise<number> => {
+  const uid = state.uid;
+  if (!uid) throw new Error('Sign in first.');
+  const { fs, db } = await load();
+  const known = readHashes(uid);
+  let added = 0;
+  try {
+    const snap = await fs.getDocs(fs.collection(db, 'backups', uid, 'days'));
+    const incoming: unknown[] = [];
+    snap.forEach((d) => {
+      const j = d.data().json;
+      if (typeof j !== 'string' || known[d.id] === hash(j)) return;
+      try {
+        incoming.push(JSON.parse(j));
+      } catch {
+        /* skip a damaged day */
+      }
+    });
+    if (incoming.length) added += mergeDays(incoming).added;
+    const meta = await fs.getDoc(fs.doc(db, 'backups', uid));
+    const mj = meta.exists() ? meta.data().json : null;
+    if (typeof mj === 'string' && known._meta !== hash(mj)) {
+      const m = JSON.parse(mj);
+      added += mergeSaved(m?.meals, m?.templates);
+      const g = allSettings().goals;
+      if (!Object.values(g).some(Boolean) && m?.settings) updateSettings({ goals: cleanSettings(m.settings).goals });
+    }
+  } catch (e) {
+    if (errCode(e) === 'permission-denied') set({ backup: 'rules' });
+    throw e;
+  }
+  return added;
+};
+
+let backupTimer: ReturnType<typeof setTimeout> | null = null;
+let backupBusy = false;
+let backupAgain = false;
+const scheduleBackup = (ms = 4000) => {
+  if (!state.uid || !allSettings().cloudBackup || state.backup === 'rules') return;
+  if (backupTimer) clearTimeout(backupTimer);
+  backupTimer = setTimeout(() => {
+    backupTimer = null;
+    backupNow().catch(() => {});
+  }, ms);
+};
+
+/** Sends every day that changed since the last backup. */
+export const backupNow = async () => {
+  const uid = state.uid;
+  if (!uid || !allSettings().cloudBackup) return;
+  if (backupBusy) return void (backupAgain = true);
+  if (!navigator.onLine) return set({ backup: 'offline' });
+  backupBusy = true;
+  try {
+    const { fs, db } = await load();
+    const known = readHashes(uid);
+    const days = allDays();
+    const writes: [string, string | null][] = [];
+    for (const [date, d] of Object.entries(days)) {
+      const j = JSON.stringify(d);
+      if (known[date] !== hash(j)) writes.push([date, j]);
+    }
+    for (const date of Object.keys(known)) if (date !== '_meta' && !days[date]) writes.push([date, null]);
+    const mj = metaJson();
+    const metaChanged = known._meta !== hash(mj);
+    if (!writes.length && !metaChanged) return set({ backup: 'saved', backupAt: state.backupAt ?? Date.now() });
+    set({ backup: 'saving' });
+    for (let i = 0; i < Math.max(writes.length, 1); i += 400) {
+      const batch = fs.writeBatch(db);
+      const part = writes.slice(i, i + 400);
+      for (const [date, j] of part) {
+        const ref = fs.doc(db, 'backups', uid, 'days', date);
+        if (j) batch.set(ref, { json: j, updatedAt: fs.serverTimestamp() });
+        else batch.delete(ref);
+      }
+      if (i === 0 && metaChanged) batch.set(fs.doc(db, 'backups', uid), { json: mj, updatedAt: fs.serverTimestamp() });
+      await batch.commit();
+      for (const [date, j] of part) {
+        if (j) known[date] = hash(j);
+        else delete known[date];
+      }
+      if (i === 0 && metaChanged) known._meta = hash(mj);
+      writeHashes(uid, known);
+    }
+    if (state.uid === uid) set({ backup: 'saved', backupAt: Date.now() });
+  } catch (e) {
+    set({ backup: errCode(e) === 'permission-denied' ? 'rules' : navigator.onLine ? 'error' : 'offline' });
+    throw e;
+  } finally {
+    backupBusy = false;
+    if (backupAgain) {
+      backupAgain = false;
+      scheduleBackup(1000);
+    }
+  }
+};
+
+let firstFor = '';
+/** On sign-in: bring in anything from the account this phone doesn't have, then back up. */
+const firstBackup = async (uid: string) => {
+  if (firstFor === uid || !allSettings().cloudBackup) return;
+  firstFor = uid;
+  set({ backup: 'idle' });
+  try {
+    await restoreBackup();
+    await backupNow();
+  } catch {
+    /* the status shows what went wrong; it tries again on the next change */
+  }
+};
+
+/** Turns the backup on or off. Off stops sending; what's already in the account stays until you delete it. */
+export const setCloudBackup = (on: boolean) => {
+  updateSettings({ cloudBackup: on });
+  if (!on) {
+    if (backupTimer) clearTimeout(backupTimer);
+    return set({ backup: 'off' });
+  }
+  if (state.uid) {
+    firstFor = '';
+    firstBackup(state.uid);
+  }
+};
+
+/** Removes the copy in your account. The entries on this phone stay. */
+export const deleteBackup = async () => {
+  const uid = state.uid;
+  if (!uid) return;
+  const { fs, db } = await load();
+  const snap = await fs.getDocs(fs.collection(db, 'backups', uid, 'days'));
+  const ids = snap.docs.map((d) => d.id);
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = fs.writeBatch(db);
+    for (const id of ids.slice(i, i + 400)) batch.delete(fs.doc(db, 'backups', uid, 'days', id));
+    await batch.commit();
+  }
+  await fs.deleteDoc(fs.doc(db, 'backups', uid));
+  writeHashes(uid, {});
+  set({ backupAt: null });
+};
+
+subscribeStore(() => scheduleBackup());
+addEventListener('online', () => scheduleBackup(800));
+document.addEventListener('visibilitychange', () => {
+  // iOS may close the app soon after it's hidden, so send pending changes right away.
+  if (document.visibilityState === 'hidden' && backupTimer) {
+    clearTimeout(backupTimer);
+    backupTimer = null;
+    backupNow().catch(() => {});
+  }
+});
+
+// ---- Weekly challenge: days trained and PR jump, Monday to Sunday ----
+export type BoardRow = { uid: string; name: string; mine: boolean; days: number | null; prGain: number | null };
+export const loadBoard = async (): Promise<BoardRow[]> => {
+  if (!state.uid || !state.username) return [];
+  const me = state.uid;
+  const mine = buildShared(state.username, allDays(), { ...allSettings(), share: { ...allSettings().share, week: true } }).week!;
+  const start = mine.start;
+  const friends = state.links.filter((l) => l.status === 'accepted').slice(0, 40);
+  const rows = await Promise.all(
+    friends.map(async (l): Promise<BoardRow> => {
+      const uid = l.from === me ? l.to : l.from;
+      const p = await getProfile(uid).catch(() => null);
+      const name = p?.username || (l.from === me ? l.toName : l.fromName);
+      if (!p?.week) return { uid, name, mine: false, days: null, prGain: null };
+      const now = p.week.start === start;
+      return { uid, name, mine: false, days: now ? p.week.days : 0, prGain: now ? p.week.prGain : 0 };
+    })
+  );
+  return [{ uid: me, name: state.username, mine: true, days: mine.days, prGain: mine.prGain }, ...rows];
 };

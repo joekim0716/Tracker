@@ -57,7 +57,9 @@ The scanner uses `zxing-wasm` (reader build, Apache-2.0), loaded on demand with 
 
 Accounts use a free Firebase project (Spark plan, no card). The web config in `src/lib/cloud/config.ts` is meant to be public; the security rules in `firebase/firestore.rules` are what protect the data. If you change the rules, paste them into Firebase console › Firestore Database › Rules and tap Publish.
 
-What's shared: PRs always; the gym streak unless turned off; goals and the last 7 days of workouts only when turned on. Food and body weight never leave the phone. Friends can react to each other's PRs (`reactions` collection).
+Cloud backup: when signed in, `backups/{uid}` and `backups/{uid}/days/{date}` hold a private copy of everything (as JSON text). Only the owner can read or write them. Restores only add entries.
+
+What's shared: PRs always; this week's days trained and PR jump unless turned off; the gym streak unless turned off; goals and the last 7 days of workouts only when turned on. Food and body weight never leave the phone. Friends can react to each other's PRs (`reactions` collection).
 
 To test locally against the Firebase emulators instead of the real project, build with `VITE_FIREBASE_EMULATOR=1`.
 

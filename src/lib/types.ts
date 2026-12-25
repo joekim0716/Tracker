@@ -54,7 +54,14 @@ export type Theme = 'system' | 'light' | 'dark';
 
 /** restSeconds: rest timer length after logging a set; 0 turns it off. */
 /** share: what accepted friends can see besides PRs (off by default). */
-export type Settings = { goals: Goals; theme: Theme; restSeconds: number; share: { goals: boolean; lifts: boolean; streak: boolean } };
+/** cloudBackup: when signed in, keep a private copy of everything in your account. */
+export type Settings = {
+  goals: Goals;
+  theme: Theme;
+  restSeconds: number;
+  share: { goals: boolean; lifts: boolean; streak: boolean; week: boolean };
+  cloudBackup: boolean;
+};
 
 export type Totals = {
   cal: number;

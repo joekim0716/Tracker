@@ -1,5 +1,16 @@
 # Development log
 
+## 2026-12-25: version 0.11.0, cloud backup and weekly challenge
+
+Done
+- Cloud backup: when signed in, every day, plus settings, meals and routines, is copied to a private part of the Firebase project that only the account owner can read or write (backups/{uid}). It sends only days that changed, a few seconds after a change and when the app is hidden. Signing in on a new phone brings everything back. Restoring only adds: it never replaces or deletes what's on the phone, and a day changed on this phone isn't overwritten by its older cloud copy. Settings › Backup has the switch, its status, Restore from your account, and Delete the copy in your account (when off). Deleting the account deletes the backup too.
+- Weekly challenge on the Friends tab: a leaderboard with you and your friends for days trained this week and PR jump (pounds added to estimated maxes, summed across exercises). Resets Monday. Shared under a new toggle, on by default. Friends on an older version show a dash.
+- New Firestore rules: backups (owner only, text only, under 900 KB per document) and a week field on profiles. Until they're published, backup shows "Needs the updated Firebase rules" and the challenge shows only your own numbers; everything else keeps working.
+
+Tested
+- Emulator rules: 57 checks pass (15 new, including that a friend can't read, list, write or delete someone's backup).
+- Two-phone UI test plus a third "new phone": challenge board ranks correctly, backup status, sign-in on a new phone brings back food and water, a restore after deleting an entry doesn't bring it back, the friend never sees food. Same test against the currently published rules: backup and challenge wait for the new rules, the rest works.
+
 ## 2026-12-25: version 0.10.0, water, next-weight hints, weekly recap
 
 Done

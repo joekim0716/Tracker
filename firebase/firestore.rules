@@ -28,7 +28,7 @@ service cloud.firestore {
       allow read: if signedIn() && (uid == me() || friendsWith(uid));
       allow create, update: if signedIn() && uid == me()
         && ownsName(request.resource.data.username)
-        && request.resource.data.keys().hasOnly(['username', 'prs', 'goals', 'lifts', 'streak', 'updatedAt']);
+        && request.resource.data.keys().hasOnly(['username', 'prs', 'goals', 'lifts', 'streak', 'week', 'updatedAt']);
       allow delete: if signedIn() && uid == me();
     }
 
@@ -48,6 +48,21 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.owner == me() || resource.data.reactor == me() || friendsWith(resource.data.owner));
       allow create, update: if signedIn() && reactionOk();
       allow delete: if signedIn() && (resource.data.reactor == me() || resource.data.owner == me());
+    }
+
+    // Your private backup: food, body weight, everything. Only you can read or write it.
+    match /backups/{uid} {
+      function backupOk() {
+        return request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+          && request.resource.data.json is string
+          && request.resource.data.json.size() < 900000;
+      }
+      allow read, delete: if signedIn() && uid == me();
+      allow create, update: if signedIn() && uid == me() && backupOk();
+      match /days/{date} {
+        allow read, delete: if signedIn() && uid == me();
+        allow create, update: if signedIn() && uid == me() && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && backupOk();
+      }
     }
 
     // Friend requests and friendships, one document per pair of people.

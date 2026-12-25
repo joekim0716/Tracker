@@ -3,11 +3,21 @@ import { num } from '../num';
 import type { Day, Goals, Settings } from '../types';
 import { workoutSummary } from '../summary';
 import { gymStreak } from '../streaks';
+import { mondayOf, weekStats } from '../recap';
 
 /** Best set per exercise, what friends see as your PRs. */
 export type SharedPR = { name: string; weight: number; reps: number; max: number; date: string };
 export type SharedLift = { date: string; name: string; kind: string; summary: string };
-export type SharedProfile = { username: string; prs: SharedPR[]; goals: Goals | null; lifts: SharedLift[] | null; streak?: number | null };
+/** This week's numbers for the weekly challenge (Monday to Sunday). */
+export type SharedWeek = { start: string; days: number; prGain: number };
+export type SharedProfile = {
+  username: string;
+  prs: SharedPR[];
+  goals: Goals | null;
+  lifts: SharedLift[] | null;
+  streak?: number | null;
+  week?: SharedWeek | null;
+};
 
 const today = () => {
   const d = new Date();
@@ -52,5 +62,9 @@ export const buildShared = (username: string, days: Record<string, Day>, setting
   const out: SharedProfile = { username, prs, goals: goals as Goals | null, lifts };
   // Left out entirely when off, so a database with the older rules still accepts the rest.
   if (settings.share.streak) out.streak = gymStreak(days).count;
+  if (settings.share.week) {
+    const w = weekStats(days, mondayOf(today()));
+    out.week = { start: w.start, days: w.workoutDays, prGain: w.prGain };
+  }
   return out;
 };
