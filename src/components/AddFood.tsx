@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sheet } from './Sheet';
 import { Meals } from './Meals';
 import { Seg, Stepper, NumField, Field } from './Controls';
-import { IconLeft, IconRight, IconSearch, IconX } from './Icons';
+import { IconBarcode, IconLeft, IconRight, IconSearch, IconX } from './Icons';
+import { Scanner } from './Scanner';
 import { toast } from './Toast';
 import { searchCommon } from '../lib/foods';
 import { LookupError, searchPackaged } from '../lib/packaged';
@@ -93,6 +94,7 @@ function Search({ query, setQuery, onPick }: { query: string; setQuery: (q: stri
     state: 'idle' | 'loading' | 'done' | 'offline' | 'busy' | 'failed';
   }>({ q: '', list: [], state: 'idle' });
   const input = useRef<HTMLInputElement>(null);
+  const [scanning, setScanning] = useState(false);
 
   useEffect(() => {
     const q = query.trim();
@@ -125,26 +127,40 @@ function Search({ query, setQuery, onPick }: { query: string; setQuery: (q: stri
 
   return (
     <>
-      <div className="search" style={{ marginTop: 14 }}>
-        <IconSearch />
-        <input
-          ref={input}
-          className="input"
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          autoCorrect="off"
-          placeholder="Search foods or a barcode number"
-          value={query}
-          onChange={(e) => setQuery(e.target.value.slice(0, 80))}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        />
-        {query && (
-          <button className="clear" aria-label="Clear search" onClick={() => (setQuery(''), input.current?.focus())}>
-            <IconX />
-          </button>
-        )}
+      <div className="searchrow">
+        <div className="search">
+          <IconSearch />
+          <input
+            ref={input}
+            className="input"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            placeholder="Search foods or a barcode number"
+            value={query}
+            onChange={(e) => setQuery(e.target.value.slice(0, 80))}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          />
+          {query && (
+            <button className="clear" aria-label="Clear search" onClick={() => (setQuery(''), input.current?.focus())}>
+              <IconX />
+            </button>
+          )}
+        </div>
+        <button className="scanbtn" aria-label="Scan a barcode" onClick={() => setScanning(true)}>
+          <IconBarcode />
+        </button>
       </div>
+      {scanning && (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onCode={(code) => {
+            setScanning(false);
+            setQuery(code);
+          }}
+        />
+      )}
 
       {recentMatches.length > 0 && (
         <>
@@ -193,8 +209,8 @@ function Search({ query, setQuery, onPick }: { query: string; setQuery: (q: stri
 
       {q && (
         <>
-          <div className="grouplabel">Common foods</div>
-          {common.length ? (
+          {!/^\d+$/.test(q) && <div className="grouplabel">Common foods</div>}
+          {/^\d+$/.test(q) ? null : common.length ? (
             <div className="list">
               {common.map((f) => (
                 <ChoiceRow key={f.key} f={f} onPick={onPick} />

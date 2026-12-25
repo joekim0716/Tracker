@@ -53,6 +53,14 @@ export const IconSearch = (p: P) =>
     </>,
     p
   );
+export const IconBarcode = (p: P) =>
+  base(
+    <>
+      <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
+      <path d="M8 8v8M11 8v8M14 8v8M17 8v8" />
+    </>,
+    p
+  );
 export const IconX = (p: P) =>
   base(
     <>

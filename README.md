@@ -49,6 +49,10 @@ To try the dev server on your phone, run `npm run dev -- --host` and open the ad
 
 If you rename the repository, the workflow follows the new name automatically. For a local build under another path, set `BASE_PATH`, for example `BASE_PATH=/my-app/ npm run build`.
 
+## Barcode scanning
+
+The scanner uses `zxing-wasm` (reader build, Apache-2.0), loaded on demand with its `.wasm` bundled by Vite. No CDN.
+
 ## Accounts and friends (Firebase)
 
 Accounts use a free Firebase project (Spark plan, no card). The web config in `src/lib/cloud/config.ts` is meant to be public; the security rules in `firebase/firestore.rules` are what protect the data. If you change the rules, paste them into Firebase console › Firestore Database › Rules and tap Publish.

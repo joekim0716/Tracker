@@ -1,5 +1,19 @@
 # Development log
 
+## 2026-12-25: version 0.9.0, camera barcode scan
+
+Done
+- Barcode button beside the food search. It opens the back camera with a guide box and reads UPC and EAN codes by itself, then looks the product up in Open Food Facts, the same as typing the number. Take a photo instead is there if the live camera won't start.
+- iPhone Safari has no built-in barcode reader, so this uses ZXing compiled to WebAssembly (zxing-wasm, reader only). It loads only when the scanner opens, from the app's own files, not a CDN. About 420 KB over the network the first time.
+- When the search is all digits, the Common foods list is hidden, since only packaged foods have barcodes.
+
+Tested
+- Headless Chromium with a fake camera showing a generated EAN-13: the code was read within a second and the camera turned off afterward, at 375x667 and 430x932. Photo route read the same code from a picture. Denied camera shows a plain message and the photo button. The real camera on an iPhone hasn't been tried yet.
+
+Known issues
+- iOS may ask for camera permission again in a Home Screen app after it's closed.
+- Scanning needs a connection for the product lookup, as before.
+
 ## 2026-12-25: version 0.8.0, streaks and a friends feed
 
 Done
