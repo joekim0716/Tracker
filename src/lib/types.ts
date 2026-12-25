@@ -51,7 +51,8 @@ export type Goals = { cal?: number; p?: number; c?: number; f?: number };
 export type Theme = 'system' | 'light' | 'dark';
 
 /** restSeconds: rest timer length after logging a set; 0 turns it off. */
-export type Settings = { goals: Goals; theme: Theme; restSeconds: number };
+/** share: what accepted friends can see besides PRs (off by default). */
+export type Settings = { goals: Goals; theme: Theme; restSeconds: number; share: { goals: boolean; lifts: boolean } };
 
 export type Totals = {
   cal: number;

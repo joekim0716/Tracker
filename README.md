@@ -11,7 +11,9 @@ A food, macro, workout and body-weight tracker that installs on an iPhone's Home
 - **Light and dark mode**, following the iPhone or set by hand.
 - **Backup:** export to a file and import it again. Import only adds, it never deletes.
 
-Everything you log is saved on your iPhone, inside the app. Nothing is sent to a server, and there are no accounts or keys. The only network calls are packaged-food searches to Open Food Facts.
+Everything you log is saved on your iPhone, inside the app. Network calls are packaged-food searches to Open Food Facts and, only if you make an account, what you choose to share with friends.
+
+- **Friends (optional):** sign up with email, password and a username, add friends by username, and see each other's PRs. Goals and the last week of workouts are shared only if you switch them on. Food and body weight are never shared.
 
 ## Install it on your iPhone
 
@@ -46,6 +48,12 @@ To try the dev server on your phone, run `npm run dev -- --host` and open the ad
 3. Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the app and publishes it. The address is shown under Settings › Pages.
 
 If you rename the repository, the workflow follows the new name automatically. For a local build under another path, set `BASE_PATH`, for example `BASE_PATH=/my-app/ npm run build`.
+
+## Accounts and friends (Firebase)
+
+Accounts use a free Firebase project (Spark plan, no card). The web config in `src/lib/cloud/config.ts` is meant to be public; the security rules in `firebase/firestore.rules` are what protect the data. If you change the rules, paste them into Firebase console › Firestore Database › Rules and tap Publish.
+
+To test locally against the Firebase emulators instead of the real project, build with `VITE_FIREBASE_EMULATOR=1`.
 
 ## Project layout
 

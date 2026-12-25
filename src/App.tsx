@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Today } from './screens/Today';
 import { Workouts } from './screens/Workouts';
 import { Progress } from './screens/Progress';
+import { Friends } from './screens/Friends';
+import { startCloud, wasSignedIn } from './lib/cloud/cloud';
 import { Settings, applyTheme } from './screens/Settings';
-import { IconHistory, IconSettings, IconToday, IconWorkout } from './components/Icons';
+import { IconFriends, IconHistory, IconSettings, IconToday, IconWorkout } from './components/Icons';
 import { Toaster, toast } from './components/Toast';
 import { RestTimer } from './components/RestTimer';
 import { Celebration } from './components/Celebrate';
@@ -12,11 +14,12 @@ import { today } from './lib/date';
 import { allSettings } from './lib/store';
 import { askPersist } from './lib/storage';
 
-type Tab = 'today' | 'workouts' | 'progress' | 'settings';
+type Tab = 'today' | 'workouts' | 'progress' | 'friends' | 'settings';
 const TABS: { id: Tab; label: string; Icon: typeof IconToday }[] = [
   { id: 'today', label: 'Today', Icon: IconToday },
   { id: 'workouts', label: 'Workouts', Icon: IconWorkout },
   { id: 'progress', label: 'Progress', Icon: IconHistory },
+  { id: 'friends', label: 'Friends', Icon: IconFriends },
   { id: 'settings', label: 'Settings', Icon: IconSettings }
 ];
 
@@ -39,6 +42,8 @@ export function App({ version }: { version: string }) {
   useEffect(() => {
     applyTheme(allSettings().theme);
     askPersist();
+    // Keep what friends see up to date if this phone is signed in.
+    if (wasSignedIn()) startCloud();
   }, []);
 
   const choose = useCallback(
@@ -68,6 +73,8 @@ export function App({ version }: { version: string }) {
                 <Workouts day={day} setDay={setDay} />
               ) : id === 'progress' ? (
                 <Progress openDay={openDay} />
+              ) : id === 'friends' ? (
+                <Friends />
               ) : (
                 <Settings version={version} />
               ))}

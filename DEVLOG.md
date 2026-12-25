@@ -1,5 +1,22 @@
 # Development log
 
+## 2026-12-25: version 0.6.0
+
+**Done** (Joel asked for accounts and friends; he chose free Firebase with email sign-in and usernames)
+- New **Friends** tab. Create an account with email, password and a unique username (3 to 20 letters, numbers or _), sign in, reset a forgotten password by email, sign out, or delete the account (asks for the password; entries on the phone stay).
+- Add friends by username; they accept or decline. You can cancel a request you sent or remove a friend.
+- Friends see your latest PRs (best set per exercise) always; your goals and your last 7 days of workouts only if you turn those switches on. Food and body weight never leave the phone.
+- Only that shared summary goes online, about 2.5 seconds after a change, and only while signed in. Everything else still lives on the phone and works offline. The Firebase code loads only for the Friends tab, using the lighter Firestore library.
+- Security rules (firebase/firestore.rules) make usernames unique, let only you write your profile, allow only the listed fields (so a bug can't upload food), and let only you and accepted friends read it.
+
+**Tested**
+- Rules, against the Firebase emulator: 23 checks, all pass (taken and bad usernames refused, no reading before a request is accepted or after removal, no faking or self-accepting requests, no extra fields).
+- App against the emulator with two phones: both sign up, a taken username is refused, adding an unknown username explains itself, the request shows on the other phone, accepting works, a new bench PR and shared workouts show on the friend's phone, sign out, wrong password message, sign back in. No errors or overflow.
+- Not yet tested against the real Firebase project, since that needs real sign-ups.
+
+**Known limits**
+- Friend lists refresh when the app is opened, every 30 seconds on the Friends tab and after each change, not instantly.
+
 ## 2026-12-25: version 0.5.0
 
 **Done** (Joel picked all four ideas)

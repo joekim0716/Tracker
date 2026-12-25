@@ -11,6 +11,7 @@ import { startRest } from '../lib/rest';
 import { celebrate } from '../components/Celebrate';
 import { dayTotals, fmt, liftTotal, num, r1, uid } from '../lib/num';
 import { dayTitle, today } from '../lib/date';
+import { workoutSummary } from '../lib/summary';
 import type { Workout, WorkoutKind } from '../lib/types';
 
 export const KIND_LABEL: Record<WorkoutKind, string> = {
@@ -31,18 +32,7 @@ const SUGGEST: Record<WorkoutKind, string[]> = {
 
 const t1 = (x?: number) => String(r1(num(x)));
 
-/** One line that says what was done, in plain words. */
-export const workoutSummary = (w: Workout) => {
-  const parts: string[] = [];
-  if (w.kind === 'strength') parts.push(`${t1(w.weight)} lb × ${t1(w.sets)} × ${t1(w.reps)}`);
-  if (w.kind === 'bodyweight') parts.push(`${t1(w.sets)} × ${t1(w.reps)}${num(w.weight) ? ` with ${t1(w.weight)} lb` : ''}`);
-  if (num(w.minutes)) parts.push(`${t1(w.minutes)} min`);
-  if (num(w.distance)) parts.push(`${t1(w.distance)} mi`);
-  if (num(w.speed)) parts.push(`${t1(w.speed)} mph`);
-  if (num(w.incline)) parts.push(`${t1(w.incline)}% incline`);
-  if (w.kind === 'other' && w.note) parts.push(w.note);
-  return parts.join(' · ');
-};
+export { workoutSummary };
 const workoutEnd = (w: Workout) => {
   const lb = liftTotal(w);
   if (lb) return [fmt(lb), 'lb'];

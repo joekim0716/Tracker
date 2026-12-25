@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function friendsWith(uid) {
+      let p = /databases/$(database)/documents/links/$(pair(me(), uid));
+      return exists(p) && get(p).data.status == 'accepted';
+    }
+    function ownsName(name) {
+      let n = /databases/$(database)/documents/usernames/$(name);
+      return exists(n) && get(n).data.uid == me();
+    }
+
+    // Usernames are unique: each one is a document that only its owner can make or remove.
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // What you share. Only you can write it; only you and accepted friends can read it.
+    match /profiles/{uid} {
+      allow read: if signedIn() && (uid == me() || friendsWith(uid));
+      allow create, update: if signedIn() && uid == me()
+        && ownsName(request.resource.data.username)
+        && request.resource.data.keys().hasOnly(['username', 'prs', 'goals', 'lifts', 'updatedAt']);
+      allow delete: if signedIn() && uid == me();
+    }
+
+    // Friend requests and friendships, one document per pair of people.
+    match /links/{id} {
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signedIn()
+        && request.resource.data.from == me()
+        && request.resource.data.to != me()
+        && id == pair(request.resource.data.from, request.resource.data.to)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'status', 'createdAt']);
+      allow update: if signedIn()
+        && resource.data.to == me()
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+    }
+  }
+}

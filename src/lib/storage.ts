@@ -18,7 +18,7 @@ export const blankDay = (date: string): Day => ({
   workouts: [],
   weight: null
 });
-export const defaultSettings = (): Settings => ({ goals: {}, theme: 'system', restSeconds: 90 });
+export const defaultSettings = (): Settings => ({ goals: {}, theme: 'system', restSeconds: 90, share: { goals: false, lifts: false } });
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
 const opt = (v: unknown) => {
@@ -96,7 +96,8 @@ export const cleanSettings = (v: any): Settings => {
       f: num(g.f) || undefined
     },
     theme,
-    restSeconds: v?.restSeconds === 0 ? 0 : Math.min(600, Math.round(num(v?.restSeconds))) || 90
+    restSeconds: v?.restSeconds === 0 ? 0 : Math.min(600, Math.round(num(v?.restSeconds))) || 90,
+    share: { goals: v?.share?.goals === true, lifts: v?.share?.lifts === true }
   };
 };
 
