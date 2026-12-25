@@ -1,11 +1,26 @@
 import { useSyncExternalStore } from 'react';
-import { blankDay, cleanDay, loadAll, saveDay, saveRecent, saveSettings, type RecentFood, type SaveResult } from './storage';
-import type { Day, FoodEntry, Settings, Workout } from './types';
+import {
+  blankDay,
+  cleanDay,
+  cleanMeals,
+  cleanTemplates,
+  loadAll,
+  saveDay,
+  saveMeals,
+  saveRecent,
+  saveSettings,
+  saveTemplates,
+  type RecentFood,
+  type SaveResult
+} from './storage';
+import type { Day, FoodEntry, Meal, Settings, Template, Workout } from './types';
 
 type State = {
   days: Record<string, Day>;
   settings: Settings;
   recent: RecentFood[];
+  meals: Meal[];
+  templates: Template[];
   lastSave: SaveResult;
 };
 
@@ -121,7 +136,39 @@ export const mergeDays = (incoming: unknown[]) => {
   return { added, result: failed };
 };
 
+/** Saved meals and routines: newest first, one per name. */
+export const saveMeal = (m: Meal) => {
+  const meals = [m, ...state.meals.filter((x) => x.id !== m.id && x.name.toLowerCase() !== m.name.toLowerCase())].slice(0, 60);
+  const lastSave = saveMeals(meals);
+  set({ meals, lastSave });
+  return lastSave;
+};
+export const deleteMeal = (id: string) => {
+  const meals = state.meals.filter((x) => x.id !== id);
+  set({ meals, lastSave: saveMeals(meals) });
+};
+export const saveTemplate = (t: Template) => {
+  const templates = [t, ...state.templates.filter((x) => x.id !== t.id && x.name.toLowerCase() !== t.name.toLowerCase())].slice(0, 40);
+  const lastSave = saveTemplates(templates);
+  set({ templates, lastSave });
+  return lastSave;
+};
+export const deleteTemplate = (id: string) => {
+  const templates = state.templates.filter((x) => x.id !== id);
+  set({ templates, lastSave: saveTemplates(templates) });
+};
+/** Adds meals and routines from a backup, skipping ones already here. */
+export const mergeSaved = (meals: unknown, templates: unknown) => {
+  const m = cleanMeals(meals).filter((x) => !state.meals.some((y) => y.id === x.id || y.name.toLowerCase() === x.name.toLowerCase()));
+  const t = cleanTemplates(templates).filter((x) => !state.templates.some((y) => y.id === x.id || y.name.toLowerCase() === x.name.toLowerCase()));
+  if (m.length) (set({ meals: [...state.meals, ...m].slice(0, 60) }), saveMeals(state.meals));
+  if (t.length) (set({ templates: [...state.templates, ...t].slice(0, 40) }), saveTemplates(state.templates));
+  return m.length + t.length;
+};
+
 export const allDays = () => state.days;
+export const allMeals = () => state.meals;
+export const allTemplates = () => state.templates;
 export const allSettings = () => state.settings;
 
 /** Pick up changes made in another window of the app (rare, but cheap). */

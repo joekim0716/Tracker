@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sheet } from './Sheet';
+import { Meals } from './Meals';
 import { Seg, Stepper, NumField, Field } from './Controls';
 import { IconLeft, IconRight, IconSearch, IconX } from './Icons';
 import { toast } from './Toast';
@@ -11,7 +12,7 @@ import { fmt, itemTotals, num, r0, r1, uid } from '../lib/num';
 import type { FoodChoice, FoodItem } from '../lib/types';
 
 type Pick = FoodChoice & { fixed?: boolean; recentKey?: string };
-type Pane = { kind: 'search' } | { kind: 'manual' } | { kind: 'amount'; food: Pick };
+type Pane = { kind: 'search' } | { kind: 'meals' } | { kind: 'manual' } | { kind: 'amount'; food: Pick };
 
 export function AddFood({ day, onClose }: { day: string; onClose: () => void }) {
   const [pane, setPane] = useState<Pane>({ kind: 'search' });
@@ -66,11 +67,14 @@ export function AddFood({ day, onClose }: { day: string; onClose: () => void }) 
             onChange={(v) => go({ kind: v } as Pane, v === 'search')}
             options={[
               { v: 'search', label: 'Search' },
+              { v: 'meals', label: 'Meals' },
               { v: 'manual', label: 'Enter numbers' }
             ]}
           />
           {pane.kind === 'search' ? (
             <Search query={query} setQuery={setQuery} onPick={(food) => go({ kind: 'amount', food })} />
+          ) : pane.kind === 'meals' ? (
+            <Meals day={day} onAdd={(items, text) => done(items, text, 'meal')} />
           ) : (
             <Manual where={where} onAdd={done} />
           )}

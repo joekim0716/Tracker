@@ -1,5 +1,18 @@
 # Development log
 
+## 2026-12-25: version 0.7.0, plate calculator, saved meals, routines
+
+Done
+- Plate calculator: under the weight in Add workout (strength), shows the plates for each side. Tap the bar chip to switch between a 45 lb bar, a 35 lb bar and no bar (plate-loaded machines). Tells you the closest weight you can load when it can't be made exactly.
+- Saved meals: Add food has a Meals tab. Make a meal from foods already logged that day, then add it again in one tap. A food's detail sheet also has Save as a meal. Meals are in backups.
+- Routines: chips above the workout list. Save a routine like Push day from exercises you've done. Opening it shows last time's numbers; tap one to adjust and log, or Log all. Routines are in backups.
+
+Tested
+- Headless Chromium at 375x667, 390x844 and 430x932, light and dark: plates for 225 and 137 lb, bar switch, routine create, prefill, log one, log all, meal create and add (calorie total checked). Full e2e suite still passes.
+
+Known issues
+- Routines can only include exercises logged before.
+
 ## 2026-12-25: version 0.6.0
 
 **Done** (Joel asked for accounts and friends; he chose free Firebase with email sign-in and usernames)

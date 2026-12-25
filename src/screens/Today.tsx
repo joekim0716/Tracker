@@ -8,7 +8,7 @@ import { WhatToEat } from '../components/WhatToEat';
 import { hasGoals } from '../lib/suggest';
 import { toast } from '../components/Toast';
 import { useCountUp } from '../components/hooks';
-import { addFood, removeFood, setWeight, useDay, useStore } from '../lib/store';
+import { addFood, removeFood, saveMeal, setWeight, useDay, useStore } from '../lib/store';
 import { dayTotals, fmt, itemTotals, num, r0, r1, uid } from '../lib/num';
 import { timeNow, today, dayTitle } from '../lib/date';
 import type { FoodEntry } from '../lib/types';
@@ -169,6 +169,15 @@ function FoodDetail({ day, e, onClose }: { day: string; e: FoodEntry; onClose: (
           </p>
         )}
         {e.note && <p className="hint">{e.note}</p>}
+        <button
+          className="btn quiet wide"
+          onClick={() => {
+            const r = saveMeal({ id: uid(), name: e.text.slice(0, 60), items: e.items });
+            toast(r === 'ok' ? `Saved as a meal. It’s under Add food › Meals.` : 'That didn\u2019t save. Try again.');
+          }}
+        >
+          Save as a meal
+        </button>
         <div className="grid2">
           <button
             className="btn quiet"

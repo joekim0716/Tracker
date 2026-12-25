@@ -1,4 +1,4 @@
-import { allDays, allSettings, mergeDays, updateSettings } from './store';
+import { allDays, allMeals, allSettings, allTemplates, mergeDays, mergeSaved, updateSettings } from './store';
 import { cleanSettings } from './storage';
 import { today } from './date';
 
@@ -11,6 +11,8 @@ export const backupFile = () => {
     version: 1,
     exported: new Date().toISOString(),
     settings: allSettings(),
+    meals: allMeals(),
+    templates: allTemplates(),
     days
   };
   const name = `tracker-backup-${today()}.json`;
@@ -57,6 +59,7 @@ export const importBackup = async (file: File) => {
   const days = Array.isArray(data) ? data : Array.isArray(data?.days) ? data.days : null;
   if (!days) throw new Error('That file isn\u2019t a backup from this app.');
   const r = mergeDays(days);
+  r.added += mergeSaved(data?.meals, data?.templates);
   if (data?.settings && !Object.values(allSettings().goals).some(Boolean)) {
     const s = cleanSettings(data.settings);
     updateSettings({ goals: s.goals });

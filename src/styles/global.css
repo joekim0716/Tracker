@@ -1828,3 +1828,210 @@ html.pwa-standalone {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
+
+/* ---------- v0.7: plate calculator ---------- */
+.plates {
+  margin-top: -4px;
+}
+.plates-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.plates-lead {
+  color: var(--soft);
+  font-size: 14px;
+  flex: none;
+}
+.plates-list {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.plates-none {
+  flex: 1;
+  color: var(--faint);
+  font-size: 14px;
+}
+.plate {
+  flex: none;
+  min-width: 28px;
+  padding: 0 5px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font: 600 12px/1 var(--font-num);
+  color: var(--band-ink);
+  background: var(--band-2);
+}
+.plate[data-w='45'] {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+.plate[data-w='35'] {
+  background: var(--p);
+  color: #2a1a05;
+}
+.plate[data-w='25'] {
+  background: var(--c);
+  color: #06233a;
+}
+.plate[data-w='10'] {
+  background: var(--f);
+  color: #2a0d3a;
+}
+.plates-bar {
+  flex: none;
+  font-size: 13px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: var(--soft);
+  background: var(--surface-2);
+}
+.plates-bar:active {
+  transform: scale(0.96);
+}
+
+/* ---------- v0.7: saved meals ---------- */
+.grouplabel .textbtn.small {
+  margin-left: auto;
+  height: 28px;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.mealrow {
+  gap: 10px;
+}
+.mealbtn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--acc-ink);
+  background: var(--acc);
+  transition: transform 0.18s var(--ease);
+}
+.mealbtn svg {
+  width: 18px;
+  height: 18px;
+}
+.mealbtn:active {
+  transform: scale(0.9);
+}
+.mealbtn.danger {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--danger);
+  color: #fff;
+}
+.tick {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--faint);
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+.tick.on {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+.tick svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- v0.7: routines ---------- */
+.routines {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--pad)) 18px;
+  padding: 0 var(--pad);
+}
+.routines::-webkit-scrollbar {
+  display: none;
+}
+.routine {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0.5px var(--line);
+  transition: transform 0.18s var(--ease);
+}
+.routine small {
+  font: 600 12px/1 var(--font-num);
+  color: var(--soft);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 4px 7px;
+}
+.routine.add {
+  color: var(--acc);
+  background: var(--acc-soft);
+  box-shadow: none;
+}
+.routine svg {
+  width: 16px;
+  height: 16px;
+}
+.routine:active {
+  transform: scale(0.95);
+}
+.kindmark.done {
+  background: var(--ok);
+  color: #fff;
+}
+.stepctl {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.stepctl button {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--soft);
+}
+.stepctl button:disabled {
+  opacity: 0.35;
+}
+.chips.wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+.chip svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}

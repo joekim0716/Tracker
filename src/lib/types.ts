@@ -7,7 +7,7 @@ export type FoodItem = {
   f: number;
 };
 
-export type FoodSource = 'common' | 'packaged' | 'manual' | 'recent' | 'claude';
+export type FoodSource = 'common' | 'packaged' | 'manual' | 'recent' | 'meal' | 'claude';
 
 export type FoodEntry = {
   id: string;
@@ -74,3 +74,10 @@ export type FoodChoice = {
   portions: { label: string; g: number }[];
   source: FoodSource;
 };
+
+/** A usual meal or shake saved to add again in one tap. */
+export type Meal = { id: string; name: string; items: FoodItem[] };
+
+/** A saved routine like "Push day": the exercises, in order. Numbers come from last time. */
+export type TemplateStep = { kind: WorkoutKind; name: string };
+export type Template = { id: string; name: string; steps: TemplateStep[] };

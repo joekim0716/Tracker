@@ -43,6 +43,7 @@ export const IconSettings = (p: P) =>
 export const IconLeft = (p: P) => base(<path d="m15 5-7 7 7 7" />, p);
 export const IconRight = (p: P) => base(<path d="m9 5 7 7-7 7" />, p);
 export const IconPlus = (p: P) => base(<path d="M12 5v14M5 12h14" />, { strokeWidth: 2.4, ...p });
+export const IconCheck = (p: P) => base(<path d="m5 12.5 4.5 4.5L19 7.5" />, { strokeWidth: 2.6, ...p });
 export const IconMinus = (p: P) => base(<path d="M5 12h14" />, { strokeWidth: 2.4, ...p });
 export const IconSearch = (p: P) =>
   base(

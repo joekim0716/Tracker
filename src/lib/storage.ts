@@ -1,6 +1,6 @@
 import { isDay } from './date';
 import { num, r1, uid } from './num';
-import type { Day, FoodEntry, FoodItem, Settings, Theme, Workout, WorkoutKind } from './types';
+import type { Day, FoodEntry, FoodItem, Meal, Settings, Template, Theme, Workout, WorkoutKind } from './types';
 
 /**
  * Everything is kept in this iPhone's localStorage, one key per day.
@@ -11,6 +11,8 @@ const PREFIX = 't1:';
 const DAY = PREFIX + 'day:';
 const SETTINGS = PREFIX + 'settings';
 const RECENT = PREFIX + 'recent';
+const MEALS = PREFIX + 'meals';
+const TEMPLATES = PREFIX + 'templates';
 
 export const blankDay = (date: string): Day => ({
   date,
@@ -46,7 +48,7 @@ const cleanFood = (v: any): FoodEntry | null => {
     ts: num(v.ts) || Date.now(),
     items,
     note: str(v.note, 200) || undefined,
-    source: ['common', 'packaged', 'manual', 'recent', 'claude'].includes(v.source) ? v.source : undefined
+    source: ['common', 'packaged', 'manual', 'recent', 'meal', 'claude'].includes(v.source) ? v.source : undefined
   };
 };
 
@@ -131,7 +133,9 @@ export const loadAll = () => {
   return {
     days,
     settings: cleanSettings(read(SETTINGS) ?? {}),
-    recent: loadRecent()
+    recent: loadRecent(),
+    meals: cleanMeals(read(MEALS)),
+    templates: cleanTemplates(read(TEMPLATES))
   };
 };
 
@@ -181,3 +185,29 @@ export const askPersist = async () => {
     return false;
   }
 };
+
+export const cleanMeals = (v: unknown): Meal[] =>
+  (Array.isArray(v) ? v : [])
+    .map((m: any) => {
+      const items = (Array.isArray(m?.items) ? m.items : []).slice(0, 40).map(cleanItem);
+      const name = str(m?.name, 60).trim();
+      return name && items.length ? { id: str(m?.id, 40) || uid(), name, items } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 60) as Meal[];
+
+export const cleanTemplates = (v: unknown): Template[] =>
+  (Array.isArray(v) ? v : [])
+    .map((t: any) => {
+      const steps = (Array.isArray(t?.steps) ? t.steps : [])
+        .map((x: any) => ({ kind: KINDS.includes(x?.kind) ? x.kind : 'strength', name: str(x?.name, 60).trim() }))
+        .filter((x: any) => x.name)
+        .slice(0, 30);
+      const name = str(t?.name, 40).trim();
+      return name && steps.length ? { id: str(t?.id, 40) || uid(), name, steps } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 40) as Template[];
+
+export const saveMeals = (m: Meal[]) => write(MEALS, m);
+export const saveTemplates = (t: Template[]) => write(TEMPLATES, t);

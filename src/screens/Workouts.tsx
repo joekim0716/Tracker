@@ -9,10 +9,12 @@ import { addWorkout, allDays, allSettings, removeWorkout, useDay, useStore, work
 import { bestBefore, isPR, prKind, prValue } from '../lib/pr';
 import { startRest } from '../lib/rest';
 import { celebrate } from '../components/Celebrate';
+import { Plates } from '../components/Plates';
 import { dayTotals, fmt, liftTotal, num, r1, uid } from '../lib/num';
 import { dayTitle, today } from '../lib/date';
 import { workoutSummary } from '../lib/summary';
-import type { Workout, WorkoutKind } from '../lib/types';
+import type { TemplateStep, Workout, WorkoutKind } from '../lib/types';
+import { Routines } from '../components/Routines';
 
 export const KIND_LABEL: Record<WorkoutKind, string> = {
   strength: 'Strength',
@@ -43,13 +45,14 @@ const workoutEnd = (w: Workout) => {
 };
 
 /** Saves a workout, then cheers a new personal record and starts the rest timer. */
-const logWorkout = (date: string, w: Workout) => {
+export const logWorkout = (date: string, w: Workout, quiet = false) => {
   const before = prKind(w) ? bestBefore(allDays(), w, date) : null;
   const r = addWorkout(date, w);
   if (r !== 'ok') {
     toast('That didn\u2019t save. Try again.');
     return r;
   }
+  if (quiet) return r;
   const v = prValue(w);
   if (prKind(w) && before != null && v > before + 0.4) {
     const kind = prKind(w);
@@ -110,6 +113,7 @@ export function Workouts({ day, setDay }: { day: string; setDay: (d: string) => 
       </header>
 
       <section className="section">
+        <Routines day={day} />
         <div className="sechead">
           <h2>Workouts</h2>
         </div>
@@ -184,10 +188,14 @@ const fromWorkout = (w: Workout): Form => ({
   note: w.note ?? ''
 });
 
-function AddWorkout({ day, onClose }: { day: string; onClose: () => void }) {
+export function AddWorkout({ day, onClose, start }: { day: string; onClose: () => void; start?: TemplateStep }) {
   const history = useMemo(workoutHistory, []);
-  const [kind, setKind] = useState<WorkoutKind>(() => history[0]?.kind ?? 'strength');
-  const [f, setF] = useState<Form>(blank);
+  const [kind, setKind] = useState<WorkoutKind>(() => start?.kind ?? history[0]?.kind ?? 'strength');
+  const [f, setF] = useState<Form>(() => {
+    if (!start) return blank;
+    const last = history.find((w) => w.name.toLowerCase() === start.name.toLowerCase() && w.kind === start.kind);
+    return last ? fromWorkout(last) : { ...blank, name: start.name };
+  });
   const set = (k: keyof Form) => (v: string) => setF((o) => ({ ...o, [k]: v }));
 
   const used = history.filter((w) => w.kind === kind).map((w) => w.name);
@@ -269,6 +277,7 @@ function AddWorkout({ day, onClose }: { day: string; onClose: () => void }) {
               <Field label={kind === 'strength' ? 'Weight (lb)' : 'Added weight (lb), if any'}>
                 <Stepper label="pounds" value={f.weight} onChange={set('weight')} step={5} />
               </Field>
+              {kind === 'strength' && num(f.weight) > 0 && <Plates weight={num(f.weight)} />}
               <div className="grid2">
                 <Field label="Sets">
                   <Stepper label="sets" value={f.sets} onChange={set('sets')} decimal={false} />
